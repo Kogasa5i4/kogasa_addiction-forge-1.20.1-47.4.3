@@ -20,14 +20,22 @@ public class CreativeTabHandler {
             event.accept(ModItems.KOISHI_INGOT);
             event.accept(ModItems.TENSHI_INGOT);
             event.accept(ModItems.SAKUYA_INGOT);
+            event.accept(ModItems.REIMU_INGOT);
+            event.accept(ModItems.MARISA_INGOT);
         }
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(ModItems.KOGASA_SWORD);
+            event.accept(ModItems.KOGASA_DAGGER);
             event.accept(ModItems.KOGASA_AXE);
+            event.accept(ModItems.KOGASA_BATTLEAXE);
             event.accept(ModItems.TENSHI_HELMET);
             event.accept(ModItems.TENSHI_CHESTPLATE);
             event.accept(ModItems.TENSHI_LEGGINGS);
             event.accept(ModItems.TENSHI_BOOTS);
+            event.accept(ModItems.KOGASA_GOGGLES);
+            event.accept(ModItems.MARISA_CLOAK);
+            event.accept(ModItems.REIMU_SHRINE_MAIDEN_OUTFIT);
+            event.accept(ModItems.AYA_GETA);
             event.accept(ModItems.AYA_BOW);
             event.accept(ModItems.AYA_CROSSBOW);
             event.accept(ModItems.AYA_ARROW);
@@ -39,6 +47,10 @@ public class CreativeTabHandler {
             event.accept(ModItems.KOGASA_AXE);
             event.accept(ModItems.KOGASA_SHOVEL);
             event.accept(ModItems.KOGASA_HOE);
+            event.accept(ModItems.KOGASA_BATTLEAXE);
+            event.accept(ModItems.KOGASA_MINING_HAMMER);
+            event.accept(ModItems.KOGASA_MINING_SHOVEL);
+            event.accept(ModItems.KOGASA_GARDEN_SCYTHE);
             // 手册靠 Patchouli 打开；没装 Patchouli 时不在创造模式物品栏里出现
             if (ModList.get().isLoaded("patchouli")) {
                 event.accept(ModItems.KOGASA_MANUAL);

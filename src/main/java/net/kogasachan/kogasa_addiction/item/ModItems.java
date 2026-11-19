@@ -3,6 +3,11 @@ package net.kogasachan.kogasa_addiction.item;
 import net.kogasachan.kogasa_addiction.KogasaAddiction;
 import net.kogasachan.kogasa_addiction.ability.KogasaAbility;
 import net.kogasachan.kogasa_addiction.ability.KogasaAbilityRegistry;
+import net.kogasachan.kogasa_addiction.item.armor.AyaGetaItem;
+import net.kogasachan.kogasa_addiction.item.armor.KogasaGogglesItem;
+import net.kogasachan.kogasa_addiction.item.armor.MarisaCloakItem;
+import net.kogasachan.kogasa_addiction.item.armor.ReimuShrineMaidenOutfitItem;
+import net.kogasachan.kogasa_addiction.item.specialization.KogasaSpecializationArmorMaterials;
 import net.kogasachan.kogasa_addiction.item.tool.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -29,6 +34,8 @@ public class ModItems {
     public static final RegistryObject<Item> KOISHI_INGOT = registerAbilityIngot(KogasaAbility.KOISHI);
     public static final RegistryObject<Item> TENSHI_INGOT = registerAbilityIngot(KogasaAbility.TENSHI);
     public static final RegistryObject<Item> SAKUYA_INGOT = registerAbilityIngot(KogasaAbility.SAKUYA);
+    public static final RegistryObject<Item> REIMU_INGOT = registerAbilityIngot(KogasaAbility.REIMU);
+    public static final RegistryObject<Item> MARISA_INGOT = registerAbilityIngot(KogasaAbility.MARISA);
 
     private static RegistryObject<Item> registerAbilityIngot(KogasaAbility ability) {
         RegistryObject<Item> ingot = ITEMS.register(
@@ -51,6 +58,27 @@ public class ModItems {
             () -> new KogasaSwordItem(KogasaTier.INSTANCE, 3, -2.4F,
                     new Item.Properties().fireResistant().rarity(Rarity.EPIC))
     );
+    public static final RegistryObject<Item> KOGASA_DAGGER = ITEMS.register(
+            "kogasa_dagger",
+            () -> new KogasaDaggerItem(new Item.Properties().fireResistant().rarity(Rarity.EPIC))
+    );
+    public static final RegistryObject<Item> KOGASA_BATTLEAXE = ITEMS.register(
+            "kogasa_battleaxe",
+            () -> new KogasaBattleaxeItem(new Item.Properties().fireResistant().rarity(Rarity.EPIC))
+    );
+    public static final RegistryObject<Item> KOGASA_MINING_HAMMER = ITEMS.register(
+            "kogasa_mining_hammer",
+            () -> new KogasaMiningHammerItem(new Item.Properties().fireResistant().rarity(Rarity.EPIC))
+    );
+    public static final RegistryObject<Item> KOGASA_MINING_SHOVEL = ITEMS.register(
+            "kogasa_mining_shovel",
+            () -> new KogasaMiningShovelItem(new Item.Properties().fireResistant().rarity(Rarity.EPIC))
+    );
+    public static final RegistryObject<Item> KOGASA_GARDEN_SCYTHE = ITEMS.register(
+            "kogasa_garden_scythe",
+            () -> new KogasaGardenScytheItem(new Item.Properties().fireResistant().rarity(Rarity.EPIC))
+    );
+
     public static final RegistryObject<Item> KOGASA_PICKAXE = ITEMS.register(
             "kogasa_pickaxe",
             () -> new KogasaPickaxeItem(KogasaTier.INSTANCE, 1, -2.8F,
@@ -73,6 +101,27 @@ public class ModItems {
     );
 
     // 护甲
+    public static final RegistryObject<Item> KOGASA_GOGGLES = ITEMS.register(
+            "kogasa_goggles",
+            () -> new KogasaGogglesItem(KogasaSpecializationArmorMaterials.GOGGLES,
+                    new Item.Properties().fireResistant().rarity(Rarity.EPIC))
+    );
+    public static final RegistryObject<Item> MARISA_CLOAK = ITEMS.register(
+            "marisa_cloak",
+            () -> new MarisaCloakItem(KogasaSpecializationArmorMaterials.CLOAK,
+                    new Item.Properties().fireResistant().rarity(Rarity.EPIC))
+    );
+    public static final RegistryObject<Item> REIMU_SHRINE_MAIDEN_OUTFIT = ITEMS.register(
+            "reimu_shrine_maiden_outfit",
+            () -> new ReimuShrineMaidenOutfitItem(KogasaSpecializationArmorMaterials.PANTS,
+                    new Item.Properties().fireResistant().rarity(Rarity.EPIC))
+    );
+    public static final RegistryObject<Item> AYA_GETA = ITEMS.register(
+            "aya_geta",
+            () -> new AyaGetaItem(KogasaSpecializationArmorMaterials.GETA,
+                    new Item.Properties().fireResistant().rarity(Rarity.EPIC))
+    );
+
     public static final RegistryObject<Item> TENSHI_HELMET = ITEMS.register(
             "tenshi_helmet",
             () -> new KogasaArmorItem(TenshiArmorMaterial.INSTANCE,

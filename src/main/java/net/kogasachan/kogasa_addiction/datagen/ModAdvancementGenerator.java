@@ -51,7 +51,7 @@ public class ModAdvancementGenerator implements ForgeAdvancementProvider.Advance
                 .addCriterion("obtain_kogasa_ingot", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.KOGASA_INGOT.get()))
                 .save(writer, ResourceLocation.fromNamespaceAndPath(KogasaAddiction.MODID, "obtain_kogasa_ingot"), existingFileHelper);
 
-        // ===== 2. 幻想乡元素周期律：六种能力锭 =====
+        // ===== 2. 幻想乡元素周期律：八种能力锭 =====
         Advancement ingot_collector = Advancement.Builder.advancement()
                 .display(new DisplayInfo(
                         new ItemStack(ModItems.TENSHI_INGOT.get()),
@@ -66,6 +66,8 @@ public class ModAdvancementGenerator implements ForgeAdvancementProvider.Advance
                 .addCriterion("has_koishi", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.KOISHI_INGOT.get()))
                 .addCriterion("has_tenshi", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.TENSHI_INGOT.get()))
                 .addCriterion("has_sakuya", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.SAKUYA_INGOT.get()))
+                .addCriterion("has_reimu", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.REIMU_INGOT.get()))
+                .addCriterion("has_marisa", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.MARISA_INGOT.get()))
                 .save(writer, ResourceLocation.fromNamespaceAndPath(KogasaAddiction.MODID, "ingot_collector"), existingFileHelper);
 
         // ===== 3. 初出高炉：获得任意模组装备 =====

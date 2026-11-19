@@ -51,6 +51,19 @@ public final class KogasaAbilityEffects {
                 effect(AbilityEffectCategory.MELEE, "tenshi.flying"),
                 effect(AbilityEffectCategory.MELEE, "tenshi.buff")
         ));
+        EFFECTS.put(KogasaAbility.REIMU, List.of(
+                effect(AbilityEffectCategory.GENERAL, "reimu.flight"),
+                effect(AbilityEffectCategory.ARMOR, "reimu.durability"),
+                effect(AbilityEffectCategory.MELEE, "reimu.armor_bypass"),
+                effect(AbilityEffectCategory.RANGED, "reimu.homing"),
+                effect(AbilityEffectCategory.RANGED, "reimu.ranged_damage")
+        ));
+        EFFECTS.put(KogasaAbility.MARISA, List.of(
+                effect(AbilityEffectCategory.ARMOR, "marisa.flight"),
+                effect(AbilityEffectCategory.MELEE, "marisa.firepower"),
+                effect(AbilityEffectCategory.GENERAL, "marisa.tool"),
+                effect(AbilityEffectCategory.RANGED, "marisa.ranged")
+        ));
     }
 
     private KogasaAbilityEffects() {

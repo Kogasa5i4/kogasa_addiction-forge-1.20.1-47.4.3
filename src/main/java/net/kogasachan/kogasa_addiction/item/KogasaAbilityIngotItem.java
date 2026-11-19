@@ -109,6 +109,7 @@ public class KogasaAbilityIngotItem extends Item {
                     Config.TENSHI_INGOT_MIN_Y.get(), formatPercent(Config.TENSHI_INGOT_CHANCE.get()));
             case SAKUYA -> Component.translatable(key,
                     formatPercent(Config.SAKUYA_INGOT_CHANCE.get()));
+            case REIMU, MARISA -> Component.translatable(key);
         };
         return result.copy().withStyle(ChatFormatting.GRAY);
     }

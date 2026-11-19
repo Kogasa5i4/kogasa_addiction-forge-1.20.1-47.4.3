@@ -22,6 +22,26 @@ public final class KogasaAbilityHelper {
     }
 
     /**
+     * 四件护甲是否都带有指定能力。
+     */
+    public static boolean hasFullAbilityArmor(Player player, KogasaAbility ability) {
+        for (EquipmentSlot slot : new EquipmentSlot[]{
+                EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            if (!hasAbilityInSlot(player, slot, ability)) return false;
+        }
+        return true;
+    }
+
+    /**
+     * 任意护甲或主/副手是否带有指定能力。
+     */
+    public static boolean hasAbilityAnywhere(Player player, KogasaAbility ability) {
+        if (hasAbilityInArmor(player, ability)) return true;
+        return hasAbilityInSlot(player, EquipmentSlot.MAINHAND, ability)
+                || hasAbilityInSlot(player, EquipmentSlot.OFFHAND, ability);
+    }
+
+    /**
      * 主手是否持有带指定能力的物品
      */
     public static boolean hasAbilityInMainHand(Player player, KogasaAbility ability) {

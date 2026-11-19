@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "item": "kogasa_addiction:kogasa_ingot"
+    },
+    "S": {
+      "item": "minecraft:netherite_ingot"
+    }
+  },
+  "pattern": [
+    "III",
+    "S S"
+  ],
+  "result": {
+    "item": "kogasa_addiction:kogasa_goggles"
+  },
+  "show_notification": true
+}

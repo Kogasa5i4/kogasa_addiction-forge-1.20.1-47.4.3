@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "item": "kogasa_addiction:kogasa_ingot"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "II ",
+    " SI",
+    " S "
+  ],
+  "result": {
+    "item": "kogasa_addiction:kogasa_garden_scythe"
+  },
+  "show_notification": true
+}

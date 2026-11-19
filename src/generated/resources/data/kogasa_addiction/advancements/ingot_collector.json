@@ -49,6 +49,30 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
+    "has_marisa": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "kogasa_addiction:marisa_ingot"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_reimu": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "kogasa_addiction:reimu_ingot"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "has_sakuya": {
       "conditions": {
         "items": [
@@ -107,6 +131,12 @@
     ],
     [
       "has_sakuya"
+    ],
+    [
+      "has_reimu"
+    ],
+    [
+      "has_marisa"
     ]
   ],
   "sends_telemetry_event": true

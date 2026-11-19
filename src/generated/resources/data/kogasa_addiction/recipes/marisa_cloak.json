@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "item": "kogasa_addiction:marisa_ingot"
+    },
+    "S": {
+      "item": "minecraft:netherite_ingot"
+    }
+  },
+  "pattern": [
+    "S S",
+    "III",
+    "III"
+  ],
+  "result": {
+    "item": "kogasa_addiction:marisa_cloak"
+  },
+  "show_notification": true
+}

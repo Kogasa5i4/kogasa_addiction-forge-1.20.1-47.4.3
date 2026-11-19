@@ -8,6 +8,9 @@ import net.kogasachan.kogasa_addiction.ability.KogasaAbilityData;
 import net.kogasachan.kogasa_addiction.item.IKogasaEquipment;
 import net.kogasachan.kogasa_addiction.item.kind.KogasaEquipmentKind;
 import net.kogasachan.kogasa_addiction.item.kind.KogasaEquipmentKinds;
+import net.kogasachan.kogasa_addiction.item.specialization.KogasaSpecializationProfile;
+import net.kogasachan.kogasa_addiction.item.specialization.KogasaSpecializations;
+import net.kogasachan.kogasa_addiction.item.specialization.SpecializedKogasaEquipment;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
@@ -135,13 +138,18 @@ public class KogasaEquipmentHelper {
         }
 
         if (item instanceof SwordItem sword) {
-            double baseDamage = emptyHandBonus(stack) + sword.getDamage();
+            KogasaSpecializationProfile profile = KogasaSpecializations.profile(stack);
+            double specializationDamage = profile == null ? 0.0D : profile.attackDamageBonus();
+            double baseDamage = emptyHandBonus(stack) + sword.getDamage() + specializationDamage;
             double absorbed = KogasaEquipmentData.getAbsorbedValue(stack);
-            return buildHandModifiers(stack, baseDamage, absorbed, -2.4F);
+            float baseSpeed = profile == null ? -2.4F : (float) profile.attackSpeedModifier();
+            return buildHandModifiers(stack, baseDamage, absorbed, baseSpeed);
         }
 
         if (item instanceof DiggerItem digger) {
-            double baseDamage = emptyHandBonus(stack) + digger.getAttackDamage();
+            KogasaSpecializationProfile profile = KogasaSpecializations.profile(stack);
+            double specializationDamage = profile == null ? 0.0D : profile.attackDamageBonus();
+            double baseDamage = emptyHandBonus(stack) + digger.getAttackDamage() + specializationDamage;
             double absorbed = KogasaEquipmentData.getAbsorbedValue(stack);
             float baseSpeed = (float) getBaseAttackSpeed(stack);
             return buildHandModifiers(stack, baseDamage, absorbed, baseSpeed);
@@ -203,6 +211,37 @@ public class KogasaEquipmentHelper {
         double multiplier = KogasaEquipmentData.getMultiplier(stack);
         double absorbed = KogasaEquipmentData.getAbsorbedValue(stack);
         double baseDefense = armor.getDefense();
+        double baseToughness = armor.getToughness();
+        double baseKnockback = armor.getMaterial().getKnockbackResistance();
+
+        // Config 在物品注册时尚未加载，材质只能给静态默认值；
+        // 实际属性在这里按配置覆盖，保证配置可热改。
+        if (armor instanceof SpecializedKogasaEquipment specialized) {
+            switch (specialized.specialization()) {
+                case GOGGLES -> {
+                    baseDefense = Config.KOGASA_GOGGLES_DEFENSE.get();
+                    baseToughness = Config.KOGASA_GOGGLES_TOUGHNESS.get();
+                    baseKnockback = 0.0D;
+                }
+                case CLOAK -> {
+                    baseDefense = Config.MARISA_CLOAK_DEFENSE.get();
+                    baseToughness = Config.MARISA_CLOAK_TOUGHNESS.get();
+                    baseKnockback = 0.0D;
+                }
+                case PANTS -> {
+                    baseDefense = Config.REIMU_SHRINE_MAIDEN_OUTFIT_DEFENSE.get();
+                    baseToughness = Config.REIMU_SHRINE_MAIDEN_OUTFIT_TOUGHNESS.get();
+                    baseKnockback = Config.REIMU_SHRINE_MAIDEN_OUTFIT_KNOCKBACK_RESISTANCE.get();
+                }
+                case GETA -> {
+                    baseDefense = Config.AYA_GETA_DEFENSE.get();
+                    baseToughness = Config.AYA_GETA_TOUGHNESS.get();
+                    baseKnockback = 0.0D;
+                }
+                default -> {
+                }
+            }
+        }
 
         double totalDefense;
         if (Config.ABSORBED_VALUE_INCLUDED_IN_MULTIPLIER.get()) {
@@ -211,8 +250,8 @@ public class KogasaEquipmentHelper {
             totalDefense = baseDefense * multiplier + absorbed;
         }
 
-        double totalToughness = armor.getToughness() * multiplier;
-        double totalKnockback = armor.getMaterial().getKnockbackResistance() * multiplier;
+        double totalToughness = baseToughness * multiplier;
+        double totalKnockback = baseKnockback * multiplier;
 
         UUID uuid = switch (slot) {
             case LEGS -> ARMOR_UUIDS[1];
@@ -630,8 +669,14 @@ public class KogasaEquipmentHelper {
      */
     private static double getLegacyAttackDamage(ItemStack stack) {
         Item item = stack.getItem();
-        if (item instanceof SwordItem sword) return sword.getDamage();
-        if (item instanceof DiggerItem digger) return digger.getAttackDamage();
+        if (item instanceof SwordItem sword) {
+            KogasaSpecializationProfile profile = KogasaSpecializations.profile(stack);
+            return sword.getDamage() + (profile == null ? 0.0D : profile.attackDamageBonus());
+        }
+        if (item instanceof DiggerItem digger) {
+            KogasaSpecializationProfile profile = KogasaSpecializations.profile(stack);
+            return digger.getAttackDamage() + (profile == null ? 0.0D : profile.attackDamageBonus());
+        }
         if (item instanceof TridentItem) return getVanillaTridentDamage();
         return 0.0D;
     }
@@ -878,6 +923,8 @@ public class KogasaEquipmentHelper {
         double growth = KogasaEquipmentData.getGrowth(stack);
         double ratio = Config.MINING_SPEED_RATIO_PER_REINFORCEMENT.get();
         double multiplier = (1.0 + re * ratio) * (1.0 + growth) * getNewsMultiplier(stack);
+        KogasaSpecializationProfile profile = KogasaSpecializations.profile(stack);
+        if (profile != null) multiplier *= profile.miningSpeedMultiplier();
         return (float) (baseSpeed * multiplier);
     }
 
@@ -904,9 +951,13 @@ public class KogasaEquipmentHelper {
         Item item = stack.getItem();
         double baseDamage = 0;
         if (item instanceof SwordItem sword) {
-            baseDamage = emptyHandBonus(stack) + sword.getDamage();
+            KogasaSpecializationProfile profile = KogasaSpecializations.profile(stack);
+            baseDamage = emptyHandBonus(stack) + sword.getDamage()
+                    + (profile == null ? 0.0D : profile.attackDamageBonus());
         } else if (item instanceof DiggerItem digger) {
-            baseDamage = emptyHandBonus(stack) + digger.getAttackDamage();
+            KogasaSpecializationProfile profile = KogasaSpecializations.profile(stack);
+            baseDamage = emptyHandBonus(stack) + digger.getAttackDamage()
+                    + (profile == null ? 0.0D : profile.attackDamageBonus());
         } else if (item instanceof TridentItem) {
             baseDamage = emptyHandBonus(stack) + getVanillaTridentDamage();
         } else if (isKogasaEquipment(stack)) {
@@ -930,6 +981,9 @@ public class KogasaEquipmentHelper {
      * 物品的基础攻速修饰符，由装备类型表统一给出。
      */
     public static double getBaseAttackSpeed(ItemStack stack) {
+        KogasaSpecializationProfile profile = KogasaSpecializations.profile(stack);
+        if (profile != null) return profile.attackSpeedModifier();
+
         Item item = stack.getItem();
         KogasaEquipmentKind kind = KogasaEquipmentKinds.of(stack);
 

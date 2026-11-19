@@ -6,11 +6,13 @@
   "mixins": [
     "AnvilMenuMixin",
     "BlastFurnaceMixin",
+    "BlockDropCollectionMixin",
     "CrossbowAutoReloadMixin",
     "CrossbowMixin",
     "CrossbowNoConsumeMixin",
     "GrindstoneMenuMixin",
     "IceBlockMixin",
+    "ItemStackDurabilityMixin",
     "PlayerItemComparisonMixin",
     "PlayerProjectileMixin",
     "ServerLevelEntityFreezeMixin"

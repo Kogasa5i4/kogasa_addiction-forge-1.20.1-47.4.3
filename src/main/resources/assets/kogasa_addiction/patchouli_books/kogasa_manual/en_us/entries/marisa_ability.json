@@ -1,0 +1,20 @@
+{
+  "name": "book.kogasa_addiction.entry.marisa_ability.name",
+  "category": "kogasa_addiction:abilities",
+  "icon": "kogasa_addiction:marisa_ingot",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kogasa_addiction.entry.marisa_ability.page1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kogasa_addiction.entry.marisa_ability.page2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kogasa_addiction.entry.marisa_ability.page3"
+    }
+  ]
+}

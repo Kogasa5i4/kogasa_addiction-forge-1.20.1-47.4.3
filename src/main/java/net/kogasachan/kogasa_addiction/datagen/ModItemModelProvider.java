@@ -23,10 +23,14 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.KOISHI_INGOT.get());
         basicItem(ModItems.TENSHI_INGOT.get());
         basicItem(ModItems.SAKUYA_INGOT.get());
+        basicItem(ModItems.REIMU_INGOT.get());
+        basicItem(ModItems.MARISA_INGOT.get());
 
         // 2. 工具与武器
         withExistingParent("kogasa_sword", mcLoc("item/handheld"))
                 .texture("layer0", modLoc("item/kogasa_sword"));
+          withExistingParent("kogasa_dagger", mcLoc("item/handheld"))
+                  .texture("layer0", modLoc("item/kogasa_dagger"));
         withExistingParent("kogasa_pickaxe", mcLoc("item/handheld"))
                 .texture("layer0", modLoc("item/kogasa_pickaxe"));
         withExistingParent("kogasa_axe", mcLoc("item/handheld"))
@@ -35,12 +39,24 @@ public class ModItemModelProvider extends ItemModelProvider {
                 .texture("layer0", modLoc("item/kogasa_shovel"));
         withExistingParent("kogasa_hoe", mcLoc("item/handheld"))
                 .texture("layer0", modLoc("item/kogasa_hoe"));
+        withExistingParent("kogasa_battleaxe", mcLoc("item/handheld"))
+                .texture("layer0", modLoc("item/kogasa_battleaxe"));
+        withExistingParent("kogasa_mining_hammer", mcLoc("item/handheld"))
+                .texture("layer0", modLoc("item/kogasa_mining_hammer"));
+        withExistingParent("kogasa_mining_shovel", mcLoc("item/handheld"))
+                .texture("layer0", modLoc("item/kogasa_mining_shovel"));
+        withExistingParent("kogasa_garden_scythe", mcLoc("item/handheld"))
+                .texture("layer0", modLoc("item/kogasa_garden_scythe"));
 
         // 3. 护甲
         basicItem(ModItems.TENSHI_HELMET.get());
         basicItem(ModItems.TENSHI_CHESTPLATE.get());
         basicItem(ModItems.TENSHI_LEGGINGS.get());
         basicItem(ModItems.TENSHI_BOOTS.get());
+        basicItem(ModItems.KOGASA_GOGGLES.get());
+        basicItem(ModItems.MARISA_CLOAK.get());
+        basicItem(ModItems.REIMU_SHRINE_MAIDEN_OUTFIT.get());
+        basicItem(ModItems.AYA_GETA.get());
 
         // 4. 远程武器和箭矢
         basicItem(ModItems.AYA_ARROW.get());
@@ -135,6 +151,4 @@ public class ModItemModelProvider extends ItemModelProvider {
                 .model(new ModelFile.UncheckedModelFile(modLoc("item/aya_crossbow_firework")))
                 .end();
     }
-
-    // ==================== 工具方法 ====================
 }

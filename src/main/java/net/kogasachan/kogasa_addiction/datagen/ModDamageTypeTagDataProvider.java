@@ -51,6 +51,7 @@ public class ModDamageTypeTagDataProvider implements DataProvider {
         JsonArray values = new JsonArray();
         values.add("kogasa_addiction:koishi_ranged");
         values.add("kogasa_addiction:tenshi_forced");
+          values.add("kogasa_addiction:reimu_melee");
         json.add("values", values);
         return DataProvider.saveStable(cache, json, path);
     }

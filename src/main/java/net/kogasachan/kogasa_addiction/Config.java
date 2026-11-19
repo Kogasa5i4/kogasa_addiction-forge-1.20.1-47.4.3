@@ -892,5 +892,96 @@ public class Config {
         BUILDER.pop();
     }
 
+    static {
+        BUILDER.push("specializedArmor");
+    }
+
+    public static final ForgeConfigSpec.IntValue KOGASA_GOGGLES_NIGHT_VISION_DURATION = BUILDER
+            .comment("Night Vision duration in ticks. Must stay above 200 (10 s) to avoid flicker.\n" +
+                    "夜视持续时间（tick），需大于 200（10 秒）以避免闪烁。")
+            .defineInRange("kogasaGogglesNightVisionDuration", 300, 201, 2400);
+
+    public static final ForgeConfigSpec.IntValue KOGASA_GOGGLES_EFFECT_DURATION = BUILDER
+            .comment("Duration of the other goggles effects in ticks.\n" +
+                    "护目镜其它效果的持续时间（tick）。")
+            .defineInRange("kogasaGogglesEffectDuration", 60, 20, 2400);
+
+    public static final ForgeConfigSpec.DoubleValue MARISA_CLOAK_SPELL_POWER = BUILDER
+            .comment("Spell power added by the cloak for each matching magic attribute. 0.15 = +15%.\n" +
+                    "斗篷为每个匹配的魔法属性提供的法强，0.15 = +15%。")
+            .defineInRange("marisaCloakSpellPower", 0.15D, 0.0D, 10.0D);
+
+    public static final ForgeConfigSpec.DoubleValue MARISA_CLOAK_HEALTH_PER_SLOT = BUILDER
+            .comment("Max health granted by the cloak per absorbed value. 4.0 = +4 HP per absorb.\n" +
+                    "斗篷每点吸收值提供的最大生命值，4.0 = 每点 +4。")
+            .defineInRange("marisaCloakHealthPerSlot", 4.0D, 0.0D, 100.0D);
+
+    public static final ForgeConfigSpec.DoubleValue MARISA_CLOAK_FULL_SLOT_BONUS = BUILDER
+            .comment("Extra max health when the cloak absorption is full. Default 2.\n" +
+                    "斗篷吸收满值时额外提供的最大生命值，默认 2。")
+            .defineInRange("marisaCloakFullSlotBonus", 2.0D, 0.0D, 100.0D);
+
+    public static final ForgeConfigSpec.DoubleValue MARISA_CLOAK_MAX_HEALTH_BONUS = BUILDER
+            .comment("Maximum max-health bonus from the cloak. Default 30 (7 * 4 + 2).\n" +
+                    "斗篷提供的最大生命值加成上限，默认 30（7 * 4 + 2）。")
+            .defineInRange("marisaCloakMaxHealthBonus", 30.0D, 0.0D, 1000.0D);
+
+    public static final ForgeConfigSpec.IntValue KOGASA_GOGGLES_DEFENSE = BUILDER
+            .comment("Goggles armor points.\n护目镜护甲值。")
+            .defineInRange("kogasaGogglesDefense", 3, 0, 30);
+    public static final ForgeConfigSpec.DoubleValue KOGASA_GOGGLES_TOUGHNESS = BUILDER
+            .comment("Goggles armor toughness.\n护目镜韧性。")
+            .defineInRange("kogasaGogglesToughness", 1.0D, 0.0D, 30.0D);
+
+    public static final ForgeConfigSpec.IntValue MARISA_CLOAK_DEFENSE = BUILDER
+            .comment("Cloak armor points.\n斗篷护甲值。")
+            .defineInRange("marisaCloakDefense", 3, 0, 30);
+    public static final ForgeConfigSpec.DoubleValue MARISA_CLOAK_TOUGHNESS = BUILDER
+            .comment("Cloak armor toughness.\n斗篷韧性。")
+            .defineInRange("marisaCloakToughness", 6.0D, 0.0D, 30.0D);
+
+    public static final ForgeConfigSpec.IntValue REIMU_SHRINE_MAIDEN_OUTFIT_DEFENSE = BUILDER
+            .comment("Pants armor points.\n长裤护甲值。")
+            .defineInRange("reimuShrineMaidenOutfitDefense", 7, 0, 30);
+    public static final ForgeConfigSpec.DoubleValue REIMU_SHRINE_MAIDEN_OUTFIT_TOUGHNESS = BUILDER
+            .comment("Pants armor toughness.\n长裤韧性。")
+            .defineInRange("reimuShrineMaidenOutfitToughness", 1.0D, 0.0D, 30.0D);
+    public static final ForgeConfigSpec.DoubleValue REIMU_SHRINE_MAIDEN_OUTFIT_KNOCKBACK_RESISTANCE = BUILDER
+            .comment("Pants knockback resistance, 0~1.\n长裤击退抗性，0~1。")
+            .defineInRange("reimuShrineMaidenOutfitKnockbackResistance", 1.0D, 0.0D, 1.0D);
+
+    public static final ForgeConfigSpec.IntValue AYA_GETA_DEFENSE = BUILDER
+            .comment("Geta armor points.\n木屐护甲值。")
+            .defineInRange("ayaGetaDefense", 2, 0, 30);
+    public static final ForgeConfigSpec.DoubleValue AYA_GETA_TOUGHNESS = BUILDER
+            .comment("Geta armor toughness.\n木屐韧性。")
+            .defineInRange("ayaGetaToughness", 1.0D, 0.0D, 30.0D);
+    public static final ForgeConfigSpec.DoubleValue AYA_GETA_SPEED = BUILDER
+            .comment("Geta movement speed bonus.\n木屐移动速度加成。")
+            .defineInRange("ayaGetaSpeed", 0.02D, 0.0D, 1.0D);
+    public static final ForgeConfigSpec.DoubleValue AYA_GETA_ATTACK_SPEED = BUILDER
+            .comment("Geta attack speed bonus.\n木屐攻击速度加成。")
+            .defineInRange("ayaGetaAttackSpeed", 0.05D, 0.0D, 1.0D);
+    public static final ForgeConfigSpec.DoubleValue AYA_GETA_STEP_PER_LEVEL = BUILDER
+            .comment("Extra step height per geta level. Level 0 means disabled.\n" +
+                    "每级木屐增加的台阶高度，0 级为关闭。")
+            .defineInRange("ayaGetaStepPerLevel", 0.5D, 0.0D, 3.0D);
+    public static final ForgeConfigSpec.DoubleValue AYA_GETA_JUMP_PER_LEVEL = BUILDER
+            .comment("Extra jump velocity per geta level. Level 0 means disabled.\n" +
+                    "每级木屐增加的跳跃速度，0 级为关闭。")
+            .defineInRange("ayaGetaJumpPerLevel", 0.08D, 0.0D, 1.0D);
+    public static final ForgeConfigSpec.DoubleValue AYA_GETA_FALL_REDUCTION_PER_LEVEL = BUILDER
+            .comment("Fall damage reduction per geta level, 0.25 = 25% per level.\n" +
+                    "每级木屐的摔落伤害减免，0.25 = 每级 25%。")
+            .defineInRange("ayaGetaFallReductionPerLevel", 0.25D, 0.0D, 1.0D);
+    public static final ForgeConfigSpec.DoubleValue AYA_GETA_FALL_REDUCTION_CAP = BUILDER
+            .comment("Maximum total fall damage reduction from geta. 1.0 = 100%.\n" +
+                    "木屐摔落伤害减免上限，1.0 = 100%。")
+            .defineInRange("ayaGetaFallReductionCap", 1.0D, 0.0D, 1.0D);
+
+    static {
+        BUILDER.pop();
+    }
+
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 }

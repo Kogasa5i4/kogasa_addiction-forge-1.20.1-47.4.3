@@ -5,6 +5,24 @@
       "bonus_rolls": 0.0,
       "entries": [
         {
+          "type": "minecraft:empty",
+          "weight": 58
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kogasa_addiction:reimu_ingot"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kogasa_addiction:marisa_ingot"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
           "type": "minecraft:item",
           "functions": [
             {

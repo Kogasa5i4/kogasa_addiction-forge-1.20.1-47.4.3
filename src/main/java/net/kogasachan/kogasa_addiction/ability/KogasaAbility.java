@@ -19,7 +19,9 @@ public enum KogasaAbility {
     KOISHI("koishi"),
     KOGASA("kogasa"),
     TENSHI("tenshi"),
-    SAKUYA("sakuya");
+    SAKUYA("sakuya"),
+      REIMU("reimu"),
+      MARISA("marisa");
 
     private final String id;
 
@@ -71,6 +73,10 @@ public enum KogasaAbility {
             case SAKUYA -> List.of(
                     "tooltip.kogasa_addiction.ability_ingot.obtain.sakuya.1",
                     "tooltip.kogasa_addiction.ability_ingot.obtain.sakuya.2");
+            case REIMU -> List.of(
+                    "tooltip.kogasa_addiction.ability_ingot.obtain.reimu.1");
+            case MARISA -> List.of(
+                    "tooltip.kogasa_addiction.ability_ingot.obtain.marisa.1");
         };
     }
 

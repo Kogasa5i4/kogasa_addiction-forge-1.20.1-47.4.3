@@ -8,6 +8,8 @@ import com.tacz.guns.resource.modifier.AttachmentCacheProperty;
 import com.tacz.guns.resource.pojo.data.gun.ExtraDamage;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.resource.pojo.data.gun.InaccuracyType;
+import net.kogasachan.kogasa_addiction.ability.KogasaAbility;
+import net.kogasachan.kogasa_addiction.ability.KogasaAbilityData;
 import net.kogasachan.kogasa_addiction.event.common.KogasaGrowthHandler;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentHelper;
 import net.kogasachan.kogasa_addiction_compat.compat.KogasaCompat;
@@ -79,6 +81,15 @@ public final class TaczEventHandler {
                 < net.kogasachan.kogasa_addiction.Config.KOISHI_RANGED_CRIT_CHANCE.get()) {
             base *= net.kogasachan.kogasa_addiction.Config.KOISHI_RANGED_CRIT_MULTIPLIER.get();
         }
+        double growth = Math.max(0.0D,
+                net.kogasachan.kogasa_addiction.util.KogasaEquipmentData.getGrowth(stack));
+        if (KogasaAbilityData.hasAbility(stack, KogasaAbility.REIMU)) {
+            base *= (float) (1.0D + growth);
+        }
+        if (KogasaAbilityData.hasAbility(stack, KogasaAbility.MARISA)) {
+            base *= (float) (1.0D + Math.max(growth, 2.0D));
+            if (event.isHeadShot()) base *= 2.0F;
+        }
         event.setBaseAmount(base);
     }
 
@@ -92,6 +103,13 @@ public final class TaczEventHandler {
         if (!(event.getHurtEntity() instanceof net.minecraft.world.entity.LivingEntity)) return;
         ItemStack stack = player.getMainHandItem();
         if (!TaczCompat.isGun(stack) || !KogasaCompat.isCompatible(stack)) return;
+        if (KogasaAbilityData.hasAbility(stack, KogasaAbility.MARISA)
+                && event.getAmount() <= 0.0F) {
+            double growth = Math.max(0.0D,
+                    net.kogasachan.kogasa_addiction.util.KogasaEquipmentData.getGrowth(stack));
+            event.getHurtEntity().hurt(createKoishiSource(player),
+                    (float) Math.max(1.0D, growth * 10.0D));
+        }
         if (!net.kogasachan.kogasa_addiction.Config.ENABLE_AYA_RANGED.get()) return;
         if (!net.kogasachan.kogasa_addiction.ability.KogasaAbilityData
                 .hasAbility(stack, net.kogasachan.kogasa_addiction.ability.KogasaAbility.AYA)) return;
@@ -157,6 +175,14 @@ public final class TaczEventHandler {
         if (!(shooter instanceof ServerPlayer player)) return;
         if (!TaczCompat.isGun(stack) || !KogasaCompat.isCompatible(stack)) return;
         KogasaGrowthHandler.addGrowth(stack, player);
+    }
+
+    private static net.minecraft.world.damagesource.DamageSource createKoishiSource(ServerPlayer player) {
+        return new net.minecraft.world.damagesource.DamageSource(
+                player.level().registryAccess()
+                        .registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
+                        .getHolderOrThrow(net.kogasachan.kogasa_addiction.event.common.KoishiRangedAbilityHandler.KOISHI_RANGED),
+                player, player);
     }
 
     @SubscribeEvent

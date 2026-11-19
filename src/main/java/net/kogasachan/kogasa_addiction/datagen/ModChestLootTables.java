@@ -366,7 +366,12 @@ public class ModChestLootTables implements LootTableSubProvider {
     }
 
     private static LootTable.Builder chest() {
-        return LootTable.lootTable().setParamSet(LootContextParamSets.CHEST);
+        // 灵梦/魔理沙能力锭只进结构宝箱，且各 1/60（约比常见 weight=5 的能力锭稀有 10 倍）。
+        return LootTable.lootTable().setParamSet(LootContextParamSets.CHEST)
+                .withPool(pool(ConstantValue.exactly(1))
+                        .add(empty(58))
+                        .add(item(ModItems.REIMU_INGOT.get(), 1))
+                        .add(item(ModItems.MARISA_INGOT.get(), 1)));
     }
 
     private static LootPool.Builder pool(NumberProvider rolls) {

@@ -53,29 +53,30 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     @Override
     protected void addTags(HolderLookup.@NotNull Provider provider) {
         // ===== 工具/武器：加入原版标签 =====
-        this.tag(ItemTags.SWORDS).add(ModItems.KOGASA_SWORD.get());
-        this.tag(ItemTags.PICKAXES).add(ModItems.KOGASA_PICKAXE.get());
-        this.tag(ItemTags.AXES).add(ModItems.KOGASA_AXE.get());
-        this.tag(ItemTags.SHOVELS).add(ModItems.KOGASA_SHOVEL.get());
-        this.tag(ItemTags.HOES).add(ModItems.KOGASA_HOE.get());
+        this.tag(ItemTags.SWORDS).add(ModItems.KOGASA_SWORD.get(), ModItems.KOGASA_DAGGER.get());
+        this.tag(ItemTags.PICKAXES).add(ModItems.KOGASA_PICKAXE.get(), ModItems.KOGASA_MINING_HAMMER.get());
+        this.tag(ItemTags.AXES).add(ModItems.KOGASA_AXE.get(), ModItems.KOGASA_BATTLEAXE.get());
+        this.tag(ItemTags.SHOVELS).add(ModItems.KOGASA_SHOVEL.get(), ModItems.KOGASA_MINING_SHOVEL.get());
+        this.tag(ItemTags.HOES).add(ModItems.KOGASA_HOE.get(), ModItems.KOGASA_GARDEN_SCYTHE.get());
 
         // ===== Forge 通用工具标签 =====
-        this.tag(FORGE_SWORDS).add(ModItems.KOGASA_SWORD.get(), ModItems.SAKUYA_KNIFE.get());
-        this.tag(FORGE_TOOLS_SWORDS).add(ModItems.KOGASA_SWORD.get(), ModItems.SAKUYA_KNIFE.get());
-        this.tag(FORGE_PICKAXES).add(ModItems.KOGASA_PICKAXE.get());
-        this.tag(FORGE_AXES).add(ModItems.KOGASA_AXE.get());
-        this.tag(FORGE_SHOVELS).add(ModItems.KOGASA_SHOVEL.get());
-        this.tag(FORGE_HOES).add(ModItems.KOGASA_HOE.get());
+        this.tag(FORGE_SWORDS).add(ModItems.KOGASA_SWORD.get(), ModItems.KOGASA_DAGGER.get(), ModItems.SAKUYA_KNIFE.get());
+        this.tag(FORGE_TOOLS_SWORDS).add(ModItems.KOGASA_SWORD.get(), ModItems.KOGASA_DAGGER.get(), ModItems.SAKUYA_KNIFE.get());
+        this.tag(FORGE_PICKAXES).add(ModItems.KOGASA_PICKAXE.get(), ModItems.KOGASA_MINING_HAMMER.get());
+        this.tag(FORGE_AXES).add(ModItems.KOGASA_AXE.get(), ModItems.KOGASA_BATTLEAXE.get());
+        this.tag(FORGE_SHOVELS).add(ModItems.KOGASA_SHOVEL.get(), ModItems.KOGASA_MINING_SHOVEL.get());
+        this.tag(FORGE_HOES).add(ModItems.KOGASA_HOE.get(), ModItems.KOGASA_GARDEN_SCYTHE.get());
         this.tag(FORGE_MELEE_WEAPON)
-                .add(ModItems.KOGASA_SWORD.get(), ModItems.KOGASA_AXE.get(), ModItems.SAKUYA_KNIFE.get());
+                .add(ModItems.KOGASA_SWORD.get(), ModItems.KOGASA_DAGGER.get(), ModItems.KOGASA_AXE.get(), ModItems.SAKUYA_KNIFE.get());
 
         // ===== 护甲：加入 Forge 通用标签 =====
-        this.tag(Tags.Items.ARMORS_HELMETS).add(ModItems.TENSHI_HELMET.get());
-        this.tag(Tags.Items.ARMORS_CHESTPLATES).add(ModItems.TENSHI_CHESTPLATE.get());
-        this.tag(Tags.Items.ARMORS_LEGGINGS).add(ModItems.TENSHI_LEGGINGS.get());
-        this.tag(Tags.Items.ARMORS_BOOTS).add(ModItems.TENSHI_BOOTS.get());
+        this.tag(Tags.Items.ARMORS_HELMETS).add(ModItems.TENSHI_HELMET.get(), ModItems.KOGASA_GOGGLES.get());
+        this.tag(Tags.Items.ARMORS_CHESTPLATES).add(ModItems.TENSHI_CHESTPLATE.get(), ModItems.MARISA_CLOAK.get());
+        this.tag(Tags.Items.ARMORS_LEGGINGS).add(ModItems.TENSHI_LEGGINGS.get(), ModItems.REIMU_SHRINE_MAIDEN_OUTFIT.get());
+        this.tag(Tags.Items.ARMORS_BOOTS).add(ModItems.TENSHI_BOOTS.get(), ModItems.AYA_GETA.get());
         this.tag(Tags.Items.ARMORS)
-                .add(ModItems.TENSHI_HELMET.get(), ModItems.TENSHI_CHESTPLATE.get(), ModItems.TENSHI_LEGGINGS.get(), ModItems.TENSHI_BOOTS.get());
+                .add(ModItems.TENSHI_HELMET.get(), ModItems.TENSHI_CHESTPLATE.get(), ModItems.TENSHI_LEGGINGS.get(), ModItems.TENSHI_BOOTS.get(),
+                        ModItems.KOGASA_GOGGLES.get(), ModItems.MARISA_CLOAK.get(), ModItems.REIMU_SHRINE_MAIDEN_OUTFIT.get(), ModItems.AYA_GETA.get());
 
         // ===== 箭矢：加入原版标签 =====
         this.tag(ItemTags.ARROWS).add(ModItems.AYA_ARROW.get());

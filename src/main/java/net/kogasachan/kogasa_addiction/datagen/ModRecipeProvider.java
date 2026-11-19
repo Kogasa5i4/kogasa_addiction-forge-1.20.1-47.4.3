@@ -29,6 +29,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_ingot", has(ModItems.KOGASA_INGOT.get()))
                 .save(writer);
 
+        // 匕首
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.KOGASA_DAGGER.get())
+                .pattern("I")
+                .pattern("S")
+                .define('I', ModItems.KOGASA_INGOT.get())
+                .define('S', Items.STICK)
+                .unlockedBy("has_ingot", has(ModItems.KOGASA_INGOT.get()))
+                .save(writer);
+
         // 镐
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.KOGASA_PICKAXE.get())
                 .pattern("III")
@@ -67,6 +76,84 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('I', ModItems.KOGASA_INGOT.get())
                 .define('S', Items.STICK)
                 .unlockedBy("has_ingot", has(ModItems.KOGASA_INGOT.get()))
+                .save(writer);
+
+        // 战斧
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.KOGASA_BATTLEAXE.get())
+                .pattern("III")
+                .pattern(" SI")
+                .pattern("S  ")
+                .define('I', ModItems.KOGASA_INGOT.get())
+                .define('S', Items.STICK)
+                .unlockedBy("has_ingot", has(ModItems.KOGASA_INGOT.get()))
+                .save(writer);
+
+        // 采掘锤
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.KOGASA_MINING_HAMMER.get())
+                .pattern("III")
+                .pattern("ISI")
+                .pattern(" S ")
+                .define('I', ModItems.KOGASA_INGOT.get())
+                .define('S', Items.STICK)
+                .unlockedBy("has_ingot", has(ModItems.KOGASA_INGOT.get()))
+                .save(writer);
+
+        // 采掘铲
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.KOGASA_MINING_SHOVEL.get())
+                .pattern(" II")
+                .pattern(" SI")
+                .pattern("S  ")
+                .define('I', ModItems.KOGASA_INGOT.get())
+                .define('S', Items.STICK)
+                .unlockedBy("has_ingot", has(ModItems.KOGASA_INGOT.get()))
+                .save(writer);
+
+        // 园艺镰
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.KOGASA_GARDEN_SCYTHE.get())
+                .pattern("II ")
+                .pattern(" SI")
+                .pattern(" S ")
+                .define('I', ModItems.KOGASA_INGOT.get())
+                .define('S', Items.STICK)
+                .unlockedBy("has_ingot", has(ModItems.KOGASA_INGOT.get()))
+                .save(writer);
+
+        // 护目镜
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.KOGASA_GOGGLES.get())
+                .pattern("III")
+                .pattern("S S")
+                .define('I', ModItems.KOGASA_INGOT.get())
+                .define('S', Items.NETHERITE_INGOT)
+                .unlockedBy("has_ingot", has(ModItems.KOGASA_INGOT.get()))
+                .save(writer);
+
+        // 斗篷
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.MARISA_CLOAK.get())
+                .pattern("S S")
+                .pattern("III")
+                .pattern("III")
+                .define('I', ModItems.MARISA_INGOT.get())
+                .define('S', Items.NETHERITE_INGOT)
+                .unlockedBy("has_ingot", has(ModItems.MARISA_INGOT.get()))
+                .save(writer);
+
+        // 长裤
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.REIMU_SHRINE_MAIDEN_OUTFIT.get())
+                .pattern("III")
+                .pattern("I I")
+                .pattern("S S")
+                .define('I', ModItems.REIMU_INGOT.get())
+                .define('S', Items.NETHERITE_INGOT)
+                .unlockedBy("has_ingot", has(ModItems.REIMU_INGOT.get()))
+                .save(writer);
+
+        // 木屐
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.AYA_GETA.get())
+                .pattern("S S")
+                .pattern("I I")
+                .define('I', ModItems.AYA_INGOT.get())
+                .define('S', Items.NETHERITE_INGOT)
+                .unlockedBy("has_ingot", has(ModItems.AYA_INGOT.get()))
                 .save(writer);
 
         // 天子头盔
@@ -133,7 +220,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_aya_ingot", has(ModItems.AYA_INGOT.get()))
                 .save(writer);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.SAKUYA_KNIFE.get(), 3)
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.SAKUYA_KNIFE.get(), 1)
                 .pattern(" X ")
                 .pattern("X#X")
                 .pattern(" X ")

@@ -44,6 +44,7 @@ public final class KogasaCommands {
         KogasaAbilityCommands.register(root);
         KogasaAmmoCommands.register(root, event.getBuildContext());
         KogasaEnchantCommands.register(root, event.getBuildContext());
+        KogasaHisouCommands.register(root);
         KogasaConfigCommands.register(root);
 
         event.getDispatcher().register(root);

@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public class PacketHandler {
-    private static final String PROTOCOL_VERSION = "3";
+    private static final String PROTOCOL_VERSION = "4";
 
     public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(KogasaAddiction.MODID, "main"),
@@ -65,6 +65,12 @@ public class PacketHandler {
                 .encoder(HeldItemSyncPacket::encode)
                 .decoder(HeldItemSyncPacket::new)
                 .consumerMainThread(HeldItemSyncPacket::handle)
+                .add();
+
+        INSTANCE.messageBuilder(HisouSyncPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(HisouSyncPacket::encode)
+                .decoder(HisouSyncPacket::new)
+                .consumerMainThread(HisouSyncPacket::handle)
                 .add();
 
     }

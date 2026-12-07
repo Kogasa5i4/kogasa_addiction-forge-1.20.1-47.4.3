@@ -1,0 +1,29 @@
+{
+  "parent": "kogasa_addiction:root",
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.kogasa_addiction.all_people_fly_to_sky.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "kogasa_addiction:hisou_boots"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.kogasa_addiction.all_people_fly_to_sky.title"
+    }
+  },
+  "requirements": [
+    [
+      "impossible"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

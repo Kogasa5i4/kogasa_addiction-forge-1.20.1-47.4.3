@@ -104,11 +104,6 @@ public class Config {
                     "启用本模组装备的自定义铁砧强化与能力注入配方。")
             .define("enableKogasaEquipment", true);
 
-    public static final ForgeConfigSpec.BooleanValue ENABLE_CURIOS_SLOTS = BUILDER
-            .comment("Allow Kogasa equipment to be equipped in Curios slots. Requires game restart.\n" +
-                    "是否允许本模组装备放入 Curios 槽位。修改后需要重启游戏。")
-            .define("enableCuriosSlots", false);
-
     public static final ForgeConfigSpec.IntValue MAX_REINFORCEMENTS = BUILDER
             .comment("Maximum reinforcement count.\n" +
                     "最大强化数。")
@@ -900,6 +895,171 @@ public class Config {
                     "从战利品池排除的妖归物品 ID，支持 * 和 ? 通配符。")
             .defineListAllowEmpty("lootBlacklist", List.of(),
                     o -> o instanceof String s && !s.isBlank());
+
+    static {
+        BUILDER.pop();
+    }
+
+
+    static {
+        BUILDER.push("hisouRaiment");
+    }
+
+    public static final ForgeConfigSpec.BooleanValue HISOU_RAIMENT_ENABLED = BUILDER
+            .comment("Enable the Hisou Celestial Raiment temperament and set effects.\n"
+                    + "启用绯想天衣的气质与套装效果。")
+            .define("enabled", true);
+
+    public static final ForgeConfigSpec.DoubleValue HISOU_TENSHI_ARMOR_GAIN_BONUS = BUILDER
+            .comment("Extra temperament gain per armor piece with the Tenshi ability. 0.15 = +15% per piece.\n"
+                    + "每件带天子能力的护甲提供的气质获取加成，0.15 = 每件 +15%。")
+            .defineInRange("tenshiArmorGainBonus", 0.15D, 0.0D, 10.0D);
+
+    public static final ForgeConfigSpec.DoubleValue HISOU_TENSHI_FULL_GAIN_BONUS = BUILDER
+            .comment("Extra temperament gain when all four armor pieces have the Tenshi ability. 0.25 = +25%.\n"
+                    + "四件护甲都带天子能力时的额外气质获取加成，0.25 = +25%。")
+            .defineInRange("tenshiFullGainBonus", 0.25D, 0.0D, 10.0D);
+
+    public static final ForgeConfigSpec.IntValue HISOU_HUD_X = BUILDER
+            .comment("Hisou HUD distance from the left edge of the screen.\n"
+                    + "绯想天衣 HUD 距离屏幕左边的像素。")
+            .defineInRange("hudX", 6, 0, 10000);
+
+    public static final ForgeConfigSpec.IntValue HISOU_HUD_Y = BUILDER
+            .comment("Hisou HUD distance from the bottom edge to the bottom of the bar.\n"
+                    + "绯想天衣 HUD 横条底边距离屏幕底部的像素。")
+            .defineInRange("hudY", 6, 0, 10000);
+
+    public static final ForgeConfigSpec.IntValue HISOU_HUD_WIDTH = BUILDER
+            .comment("Hisou HUD bar width in GUI pixels.\n绯想天衣 HUD 横条宽度（GUI 像素）。")
+            .defineInRange("hudWidth", 100, 40, 1000);
+
+    public static final ForgeConfigSpec.IntValue HISOU_HUD_HEIGHT = BUILDER
+            .comment("Hisou HUD bar height in GUI pixels.\n绯想天衣 HUD 横条高度（GUI 像素）。")
+            .defineInRange("hudHeight", 3, 1, 32);
+
+    public static final ForgeConfigSpec.BooleanValue HISOU_HUD_SHOW_TEXT = BUILDER
+            .comment("Show the Hisou HUD label text.\n是否显示绯想天衣 HUD 文字标签。")
+            .define("hudShowText", true);
+
+    public static final ForgeConfigSpec.BooleanValue HISOU_HUD_SHOW_CURRENT = BUILDER
+            .comment("Show the current temperament value.\n是否显示当前气质值。")
+            .define("hudShowCurrent", true);
+
+    public static final ForgeConfigSpec.BooleanValue HISOU_HUD_SHOW_MAX = BUILDER
+            .comment("Show the maximum temperament value.\n是否显示气质上限。")
+            .define("hudShowMax", true);
+
+    public static final ForgeConfigSpec.BooleanValue HISOU_HUD_SHOW_AWAKENING = BUILDER
+            .comment("Show the Hisou Awakening status and color on the HUD.\n"
+                    + "是否显示绯想天状态文字与蓝金配色。")
+            .define("hudShowAwakening", true);
+
+    public static final ForgeConfigSpec.DoubleValue HISOU_SET_ARMOR_BONUS = BUILDER
+            .comment("Full-set armor bonus as a multiplier. 0.10 = +10% total armor.\n"
+                    + "全套提供的护甲百分比加成，0.10 = 总护甲 +10%。")
+            .defineInRange("setArmorBonus", 0.10D, 0.0D, 10.0D);
+
+    public static final ForgeConfigSpec.DoubleValue HISOU_SET_TOUGHNESS_BONUS = BUILDER
+            .comment("Full-set toughness bonus as a multiplier. 0.20 = +20% total toughness.\n"
+                    + "全套提供的韧性百分比加成，0.20 = 总韧性 +20%。")
+            .defineInRange("setToughnessBonus", 0.20D, 0.0D, 10.0D);
+
+    public static final ForgeConfigSpec.DoubleValue HISOU_SET_KNOCKBACK_BONUS = BUILDER
+            .comment("Full-set knockback resistance bonus, added directly. 0.25 = +0.25.\n"
+                    + "全套提供的击退抗性直接加成，0.25 = +0.25。")
+            .defineInRange("setKnockbackBonus", 0.25D, 0.0D, 10.0D);
+
+    public static final ForgeConfigSpec.IntValue HISOU_TEMPERAMENT_MAX = BUILDER
+            .comment("Maximum temperament.\n气质上限。")
+            .defineInRange("temperamentMax", 100, 1, 10000);
+
+    public static final ForgeConfigSpec.IntValue HISOU_SKY_GAIN = BUILDER
+            .comment("Temperament gained every 20 ticks at Y>=120 with sky visible and movement.\n"
+                    + "Y>=120、可见天空且移动时每 20 tick 获得的气质。")
+            .defineInRange("skyGain", 1, 0, 100);
+
+    public static final ForgeConfigSpec.IntValue HISOU_HELMET_GAIN = BUILDER
+            .comment("Extra sky temperament while wearing the helmet; the full set includes it.\n"
+                    + "佩戴头盔时额外获得的高空气质（全套自然包含）。")
+            .defineInRange("helmetGain", 1, 0, 100);
+
+    public static final ForgeConfigSpec.IntValue HISOU_THUNDER_GAIN = BUILDER
+            .comment("Extra temperament during thunderstorms.\n雷雨天气额外气质。")
+            .defineInRange("thunderGain", 1, 0, 100);
+
+    public static final ForgeConfigSpec.IntValue HISOU_SWORD_GAIN = BUILDER
+            .comment("Extra temperament while holding the Hisou Sword.\n手持绯想之剑时额外气质。")
+            .defineInRange("swordGain", 1, 0, 100);
+
+    public static final ForgeConfigSpec.IntValue HISOU_HURT_GAIN = BUILDER
+            .comment("Temperament gained when taking damage.\n受伤获得的气质。")
+            .defineInRange("hurtGain", 2, 0, 100);
+
+    public static final ForgeConfigSpec.IntValue HISOU_PEACH_GAIN = BUILDER
+            .comment("Temperament gained by eating a Heavenly Peach.\n吃蟠桃获得的气质。")
+            .defineInRange("peachGain", 10, 0, 100);
+
+    public static final ForgeConfigSpec.IntValue HISOU_DECAY_INTERVAL = BUILDER
+            .comment("Ticks between temperament decay below Y=60 or in water.\n"
+                    + "低于 Y=60 或泡水时每次衰减的间隔（tick）。")
+            .defineInRange("decayInterval", 40, 1, 10000);
+
+    public static final ForgeConfigSpec.DoubleValue HISOU_CHEST_FIRE_REDUCTION = BUILDER
+            .comment("Fire damage multiplier at 50+ temperament while wearing the chestplate. 0.5 = -50%.\n"
+                    + "气质>=50 且穿胸甲时的火焰伤害倍率，0.5 = 减半。")
+            .defineInRange("chestFireReduction", 0.5D, 0.0D, 1.0D);
+
+    public static final ForgeConfigSpec.IntValue HISOU_SLAM_COST = BUILDER
+            .comment("Temperament cost of the keystone slam.\n要石之踏消耗的气质。")
+            .defineInRange("slamCost", 25, 0, 10000);
+
+    public static final ForgeConfigSpec.DoubleValue HISOU_SLAM_DAMAGE = BUILDER
+            .comment("Keystone slam damage.\n要石之踏伤害。")
+            .defineInRange("slamDamage", 4.0D, 0.0D, 1000.0D);
+
+    public static final ForgeConfigSpec.DoubleValue HISOU_SLAM_RADIUS = BUILDER
+            .comment("Keystone slam radius.\n要石之踏半径。")
+            .defineInRange("slamRadius", 4.0D, 0.0D, 32.0D);
+
+    public static final ForgeConfigSpec.IntValue HISOU_SLAM_COOLDOWN = BUILDER
+            .comment("Keystone slam cooldown in ticks.\n要石之踏冷却（tick）。")
+            .defineInRange("slamCooldown", 160, 0, 100000);
+
+    public static final ForgeConfigSpec.DoubleValue HISOU_BOOTS_STEP = BUILDER
+            .comment("Extra step height from the boots.\n靴子提供的额外台阶高度。")
+            .defineInRange("bootsStep", 0.5D, 0.0D, 10.0D);
+
+    public static final ForgeConfigSpec.DoubleValue HISOU_BOOTS_FALL_REDUCTION = BUILDER
+            .comment("Fall damage multiplier at 25+ temperament while wearing the boots. 0.5 = -50%.\n"
+                    + "气质>=25 且穿靴子时的摔落伤害倍率，0.5 = 减半。")
+            .defineInRange("bootsFallReduction", 0.5D, 0.0D, 1.0D);
+
+    public static final ForgeConfigSpec.IntValue HISOU_AWAKENING_DURATION = BUILDER
+            .comment("Hisou Awakening duration in ticks.\n绯想天持续时间（tick）。")
+            .defineInRange("awakeningDuration", 200, 1, 100000);
+
+    public static final ForgeConfigSpec.IntValue HISOU_AWAKENING_COOLDOWN = BUILDER
+            .comment("Hisou Awakening cooldown in ticks.\n绯想天冷却（tick）。")
+            .defineInRange("awakeningCooldown", 1200, 0, 1000000);
+
+    public static final ForgeConfigSpec.DoubleValue HISOU_AWAKENING_DAMAGE = BUILDER
+            .comment("Attack damage bonus during Hisou Awakening as a multiplier. 0.20 = +20%.\n"
+                    + "绯想天期间的攻击伤害百分比加成，0.20 = +20%。")
+            .defineInRange("awakeningDamage", 0.20D, 0.0D, 10.0D);
+
+    public static final ForgeConfigSpec.DoubleValue HISOU_AWAKENING_SPEED = BUILDER
+            .comment("Attack speed bonus during Hisou Awakening as a multiplier. 0.25 = +25%.\n"
+                    + "绯想天期间的攻击速度百分比加成，0.25 = +25%。")
+            .defineInRange("awakeningSpeed", 0.25D, 0.0D, 10.0D);
+
+    public static final ForgeConfigSpec.DoubleValue HISOU_SHOCKWAVE_RATIO = BUILDER
+            .comment("Shockwave damage ratio during Hisou Awakening.\n绯想天冲击波伤害比例。")
+            .defineInRange("shockwaveRatio", 0.5D, 0.0D, 1.0D);
+
+    public static final ForgeConfigSpec.DoubleValue HISOU_SHOCKWAVE_RADIUS = BUILDER
+            .comment("Shockwave radius during Hisou Awakening.\n绯想天冲击波半径。")
+            .defineInRange("shockwaveRadius", 3.0D, 0.0D, 32.0D);
 
     static {
         BUILDER.pop();

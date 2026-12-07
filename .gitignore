@@ -37,3 +37,15 @@ run-data
 
 # 第三方模组 jar（许可不允许二次分发，不入库）
 /libs/
+
+# 本地测试 / 运行时产物（不参与模组代码，不入库）
+/*.jar
+/javac.*.args
+/patchouli_data.json
+/.mixin.out/
+/config/
+/logs/
+/patchouli_books/
+/tlm_custom_pack/
+/art_ref/
+/.vscode/

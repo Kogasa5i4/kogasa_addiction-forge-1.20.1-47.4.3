@@ -154,6 +154,9 @@ dependencies {
     if (!dataRun) runtimeOnly fg.deobf("local.kogasa:yakumoblade:1.1.4")
     if (!dataRun) runtimeOnly fg.deobf("curse.maven:timeless-and-classics-zero-${tacz_curse_id}:${tacz_curse_file}")
 
+    // Arcadian Dream：绯色金属联动；仅开发运行环境，不写入发布 jar
+    if (!dataRun) runtimeOnly fg.deobf("local.kogasa:arcadiandream:${arcadiandream_version}")
+
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 

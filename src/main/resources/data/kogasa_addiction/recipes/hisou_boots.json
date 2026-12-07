@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "arcadiandream"
+      }
+    }
+  ],
+  "key": {
+    "H": {
+      "item": "kogasa_addiction:tenshi_boots"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "D": {
+      "item": "minecraft:diamond_block"
+    },
+    "G": {
+      "item": "minecraft:golden_apple"
+    }
+  },
+  "pattern": [
+    "NHN",
+    "GDG",
+    " N "
+  ],
+  "result": {
+    "item": "kogasa_addiction:hisou_boots"
+  },
+  "show_notification": true
+}

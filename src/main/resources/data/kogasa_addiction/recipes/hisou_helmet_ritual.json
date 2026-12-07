@@ -1,0 +1,26 @@
+{
+  "type": "arcadiandream:ritual_crafting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "arcadiandream"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "kogasa_addiction:tenshi_helmet"
+    },
+    {
+      "item": "arcadiandream:hihiirokane_ingot"
+    },
+    {
+      "item": "arcadiandream:dragon_gem"
+    },
+    {
+      "item": "arcadiandream:heavenly_peach"
+    }
+  ],
+  "result": {
+    "item": "kogasa_addiction:hisou_helmet"
+  }
+}

@@ -8,9 +8,9 @@ import net.kogasachan.kogasa_addiction.ability.KogasaAbilityData;
 import net.kogasachan.kogasa_addiction.item.IKogasaEquipment;
 import net.kogasachan.kogasa_addiction.item.kind.KogasaEquipmentKind;
 import net.kogasachan.kogasa_addiction.item.kind.KogasaEquipmentKinds;
+import net.kogasachan.kogasa_addiction.item.specialization.KogasaSpecialization;
 import net.kogasachan.kogasa_addiction.item.specialization.KogasaSpecializationProfile;
 import net.kogasachan.kogasa_addiction.item.specialization.KogasaSpecializations;
-import net.kogasachan.kogasa_addiction.item.specialization.SpecializedKogasaEquipment;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
@@ -213,35 +213,6 @@ public class KogasaEquipmentHelper {
         double baseDefense = armor.getDefense();
         double baseToughness = armor.getToughness();
         double baseKnockback = armor.getMaterial().getKnockbackResistance();
-
-        // Config 在物品注册时尚未加载，材质只能给静态默认值；
-        // 实际属性在这里按配置覆盖，保证配置可热改。
-        if (armor instanceof SpecializedKogasaEquipment specialized) {
-            switch (specialized.specialization()) {
-                case GOGGLES -> {
-                    baseDefense = Config.KOGASA_GOGGLES_DEFENSE.get();
-                    baseToughness = Config.KOGASA_GOGGLES_TOUGHNESS.get();
-                    baseKnockback = 0.0D;
-                }
-                case CLOAK -> {
-                    baseDefense = Config.MARISA_CLOAK_DEFENSE.get();
-                    baseToughness = Config.MARISA_CLOAK_TOUGHNESS.get();
-                    baseKnockback = 0.0D;
-                }
-                case PANTS -> {
-                    baseDefense = Config.REIMU_SHRINE_MAIDEN_OUTFIT_DEFENSE.get();
-                    baseToughness = Config.REIMU_SHRINE_MAIDEN_OUTFIT_TOUGHNESS.get();
-                    baseKnockback = Config.REIMU_SHRINE_MAIDEN_OUTFIT_KNOCKBACK_RESISTANCE.get();
-                }
-                case GETA -> {
-                    baseDefense = Config.AYA_GETA_DEFENSE.get();
-                    baseToughness = Config.AYA_GETA_TOUGHNESS.get();
-                    baseKnockback = 0.0D;
-                }
-                default -> {
-                }
-            }
-        }
 
         double totalDefense;
         if (Config.ABSORBED_VALUE_INCLUDED_IN_MULTIPLIER.get()) {
@@ -919,6 +890,11 @@ public class KogasaEquipmentHelper {
      * 挖掘速度
      */
     public static float getDestroySpeed(ItemStack stack, float baseSpeed) {
+        // 剑与匕首不参与成长/强化/新闻的挖掘速度倍率，避免高成长时获得过快的挖掘速度。
+        if (stack.getItem() instanceof net.minecraft.world.item.SwordItem
+                || KogasaSpecializations.specialization(stack) == KogasaSpecialization.DAGGER) {
+            return baseSpeed;
+        }
         int re = KogasaEquipmentData.getReinforcements(stack);
         double growth = KogasaEquipmentData.getGrowth(stack);
         double ratio = Config.MINING_SPEED_RATIO_PER_REINFORCEMENT.get();

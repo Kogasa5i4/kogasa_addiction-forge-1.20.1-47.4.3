@@ -16,10 +16,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class AttachmentDataUtilsMixin {
 
     @Inject(method = "getAmmoCountWithAttachment", at = @At("RETURN"), cancellable = true, remap = false)
-    private static void kogasa$ammoCount(ItemStack stack, GunData data,
+    private static void kogasa$ammoCount(ItemStack gunItem, GunData gunData,
                                          CallbackInfoReturnable<Integer> cir) {
-        int level = AttachmentDataUtils.getMagExtendLevel(stack, data);
-        double bonus = TaczCompat.ammoBonus(stack, cir.getReturnValue(), level);
+        int level = AttachmentDataUtils.getMagExtendLevel(gunItem, gunData);
+        double bonus = TaczCompat.ammoBonus(gunItem, cir.getReturnValue(), level);
         if (bonus > 0.0D) {
             cir.setReturnValue(cir.getReturnValue() + (int) Math.round(bonus));
         }

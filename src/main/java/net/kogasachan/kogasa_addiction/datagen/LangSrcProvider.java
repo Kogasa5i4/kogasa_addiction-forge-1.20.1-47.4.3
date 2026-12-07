@@ -5,6 +5,7 @@ import net.kogasachan.kogasa_addiction.KogasaAddiction;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -70,7 +71,7 @@ public class LangSrcProvider implements DataProvider {
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput cache) {
+    public @NotNull CompletableFuture<?> run(@NotNull CachedOutput cache) {
         if (this.sourceDir == null) {
             // 不是主工程的 datagen（例如附属的 runData），跳过
             return CompletableFuture.completedFuture(null);
@@ -161,7 +162,7 @@ public class LangSrcProvider implements DataProvider {
     }
 
     @Override
-    public String getName() {
+    public @NotNull String getName() {
         return "Kogasa lang_src (language files)";
     }
 }

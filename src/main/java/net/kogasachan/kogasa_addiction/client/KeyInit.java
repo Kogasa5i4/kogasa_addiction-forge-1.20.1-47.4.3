@@ -21,32 +21,8 @@ public class KeyInit {
             KEY_CATEGORY
     );
 
-    public static final KeyMapping ARMOR_HELMET_KEY = new KeyMapping(
-            "key.kogasa_addiction.kogasa_goggles",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_H,
-            KEY_CATEGORY
-    );
-
-    public static final KeyMapping ARMOR_LEGGINGS_KEY = new KeyMapping(
-            "key.kogasa_addiction.reimu_shrine_maiden_outfit",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_J,
-            KEY_CATEGORY
-    );
-
-    public static final KeyMapping ARMOR_BOOTS_KEY = new KeyMapping(
-            "key.kogasa_addiction.aya_geta",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_K,
-            KEY_CATEGORY
-    );
-
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(TIMESTOP_KEY);
-        event.register(ARMOR_HELMET_KEY);
-        event.register(ARMOR_LEGGINGS_KEY);
-        event.register(ARMOR_BOOTS_KEY);
     }
 }

@@ -18,5 +18,12 @@
   "message.kogasa_addiction_compat.combined": "Combined rainbow crystal with %s: all Kogasa mechanics are now enabled on it",
   "message.kogasa_addiction_compat.compat_disabled": "Compatibility master switch is disabled (compat.enableCompatEquipment)",
   "message.kogasa_addiction_compat.not_compatible": "This item cannot be combined with a rainbow crystal",
-  "message.kogasa_addiction_compat.reverted": "Reverted to its original state"
+  "message.kogasa_addiction_compat.reverted": "Reverted to its original state",
+  "item.kogasa_addiction_compat.equipment_blueprint": "Blank Equipment Blueprint",
+  "item.kogasa_addiction_compat.equipment_blueprint.named": "Equipment Blueprint: %s",
+  "tooltip.kogasa_addiction_compat.equipment_blueprint.blank": "Blank blueprint: combine with target equipment in an anvil to store its ID",
+  "tooltip.kogasa_addiction_compat.equipment_blueprint.target": "Target equipment: %s",
+  "tooltip.kogasa_addiction_compat.equipment_blueprint.usage": "Put Kogasa non-specialized equipment on the left and the blueprint on the right in an anvil to mimic it",
+  "message.kogasa_addiction_compat.mimic.applied": "Equipment now mimics: %s",
+  "tooltip.kogasa_addiction_compat.mimic": "Mimics: %s"
 }

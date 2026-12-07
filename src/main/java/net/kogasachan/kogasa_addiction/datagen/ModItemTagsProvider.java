@@ -70,13 +70,13 @@ public class ModItemTagsProvider extends ItemTagsProvider {
                 .add(ModItems.KOGASA_SWORD.get(), ModItems.KOGASA_DAGGER.get(), ModItems.KOGASA_AXE.get(), ModItems.SAKUYA_KNIFE.get());
 
         // ===== 护甲：加入 Forge 通用标签 =====
-        this.tag(Tags.Items.ARMORS_HELMETS).add(ModItems.TENSHI_HELMET.get(), ModItems.KOGASA_GOGGLES.get());
-        this.tag(Tags.Items.ARMORS_CHESTPLATES).add(ModItems.TENSHI_CHESTPLATE.get(), ModItems.MARISA_CLOAK.get());
-        this.tag(Tags.Items.ARMORS_LEGGINGS).add(ModItems.TENSHI_LEGGINGS.get(), ModItems.REIMU_SHRINE_MAIDEN_OUTFIT.get());
-        this.tag(Tags.Items.ARMORS_BOOTS).add(ModItems.TENSHI_BOOTS.get(), ModItems.AYA_GETA.get());
+        this.tag(Tags.Items.ARMORS_HELMETS).add(ModItems.TENSHI_HELMET.get(), ModItems.HISOU_HELMET.get());
+        this.tag(Tags.Items.ARMORS_CHESTPLATES).add(ModItems.TENSHI_CHESTPLATE.get(), ModItems.HISOU_CHESTPLATE.get());
+        this.tag(Tags.Items.ARMORS_LEGGINGS).add(ModItems.TENSHI_LEGGINGS.get(), ModItems.HISOU_LEGGINGS.get());
+        this.tag(Tags.Items.ARMORS_BOOTS).add(ModItems.TENSHI_BOOTS.get(), ModItems.HISOU_BOOTS.get());
         this.tag(Tags.Items.ARMORS)
                 .add(ModItems.TENSHI_HELMET.get(), ModItems.TENSHI_CHESTPLATE.get(), ModItems.TENSHI_LEGGINGS.get(), ModItems.TENSHI_BOOTS.get(),
-                        ModItems.KOGASA_GOGGLES.get(), ModItems.MARISA_CLOAK.get(), ModItems.REIMU_SHRINE_MAIDEN_OUTFIT.get(), ModItems.AYA_GETA.get());
+                        ModItems.HISOU_HELMET.get(), ModItems.HISOU_CHESTPLATE.get(), ModItems.HISOU_LEGGINGS.get(), ModItems.HISOU_BOOTS.get());
 
         // ===== 箭矢：加入原版标签 =====
         this.tag(ItemTags.ARROWS).add(ModItems.AYA_ARROW.get());

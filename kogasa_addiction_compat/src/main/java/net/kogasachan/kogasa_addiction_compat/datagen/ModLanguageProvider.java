@@ -21,6 +21,13 @@ public class ModLanguageProvider extends LanguageProvider {
     protected void addTranslations() {
         if (zh) {
             add("item.kogasa_addiction_compat.rainbow_crystal", "彩虹水晶");
+            add("item.kogasa_addiction_compat.equipment_blueprint", "空白装备蓝图");
+            add("item.kogasa_addiction_compat.equipment_blueprint.named", "装备蓝图：%s");
+            add("tooltip.kogasa_addiction_compat.equipment_blueprint.blank", "空白蓝图：与目标装备在铁砧中合成以写入装备 ID");
+            add("tooltip.kogasa_addiction_compat.equipment_blueprint.target", "目标装备：%s");
+            add("tooltip.kogasa_addiction_compat.equipment_blueprint.usage", "主模组非专业化装备放左、蓝图放右，在铁砧中合成即可模仿蓝图装备");
+            add("message.kogasa_addiction_compat.mimic.applied", "装备已开始模仿：%s");
+            add("tooltip.kogasa_addiction_compat.mimic", "模仿装备：%s");
             add("block.kogasa_addiction_compat.rainbow_ore", "彩虹矿石");
             add("item.kogasa_addiction_compat.rainbow_crystal.tooltip", "§7在物品栏里用鼠标拿起水晶，右键目标物品即可“结合”，开启全部本模组机制");
             add("item.kogasa_addiction_compat.rainbow_crystal.tooltip2", "§8丢进熔岩/熔岩炼药锅可转化为随机能力锭");
@@ -42,6 +49,13 @@ public class ModLanguageProvider extends LanguageProvider {
             add("book.kogasa_addiction_compat.entry.rainbow_crystal.page2", "把彩虹水晶丢进$(6)熔岩$(0)或$(6)熔岩炼药锅$(0)，会按配置概率（默认 100%%）转化为随机一种能力锭。$(br2)转化概率与开关在 $(6)rainbow$(0) 配置段里。");
         } else {
             add("item.kogasa_addiction_compat.rainbow_crystal", "Rainbow Crystal");
+            add("item.kogasa_addiction_compat.equipment_blueprint", "Blank Equipment Blueprint");
+            add("item.kogasa_addiction_compat.equipment_blueprint.named", "Equipment Blueprint: %s");
+            add("tooltip.kogasa_addiction_compat.equipment_blueprint.blank", "Blank blueprint: combine with target equipment in an anvil to store its ID");
+            add("tooltip.kogasa_addiction_compat.equipment_blueprint.target", "Target equipment: %s");
+            add("tooltip.kogasa_addiction_compat.equipment_blueprint.usage", "Put Kogasa non-specialized equipment on the left and the blueprint on the right in an anvil to mimic it");
+            add("message.kogasa_addiction_compat.mimic.applied", "Equipment now mimics: %s");
+            add("tooltip.kogasa_addiction_compat.mimic", "Mimics: %s");
             add("block.kogasa_addiction_compat.rainbow_ore", "Rainbow Ore");
             add("item.kogasa_addiction_compat.rainbow_crystal.tooltip", "§7Pick up the crystal with your cursor, then right-click a target item in the inventory to combine it and enable all Kogasa mechanics");
             add("item.kogasa_addiction_compat.rainbow_crystal.tooltip2", "§8Drop into lava / lava cauldron to convert into a random ability ingot");

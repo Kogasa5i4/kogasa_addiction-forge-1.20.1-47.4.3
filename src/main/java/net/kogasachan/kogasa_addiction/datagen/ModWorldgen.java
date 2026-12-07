@@ -53,7 +53,8 @@ public final class ModWorldgen {
             new Def("tree", "minecraft:cherry_grove", 0, true, 96, 24, 987652031),
             new Def("wall", "minecraft:lush_caves", -30, false, 32, 8, 789156432),
             // 平原；1.20.1 原版没有 #minecraft:is_plains，用 Forge 的 #forge:is_plains
-            new Def("tengu_sword", "#forge:is_plains", -9, true, 80, 20, 140721508)
+            new Def("tengu_sword", "#forge:is_plains", -9, true, 80, 20, 140721508),
+            new Def("golem", "#forge:is_plains", 0, true, 24, 6, 64327891)
     );
 
     private ModWorldgen() {

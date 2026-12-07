@@ -12,70 +12,68 @@ import org.jetbrains.annotations.NotNull;
 /**
  * 专业化护甲材质。
  *
- * <p>注册物品时 Config 尚未加载，因此这里只能返回静态默认值；
- * 实际可配置数值由 {@code KogasaEquipmentHelper#buildArmorModifiers} 在属性计算时读取 Config。
+ * <p>这里提供绯想天衣的静态基础值；后续套装机制与可配置数值在内容阶段接入。
  */
 public final class KogasaSpecializationArmorMaterials {
 
     private KogasaSpecializationArmorMaterials() {
     }
 
-    private static ArmorMaterial material(String name, ArmorItem.Type piece,
-                                           int defense, float toughness, float knockback) {
-        return new ArmorMaterial() {
-            @Override
-            public int getDurabilityForType(ArmorItem.Type type) {
-                return switch (type) {
-                    case HELMET -> 55;
-                    case CHESTPLATE -> 80;
-                    case LEGGINGS -> 75;
-                    case BOOTS -> 65;
-                };
-            }
+    /**
+     * 绯想天衣四件套。
+     *
+     * <p>头盔 3/2/330、胸甲 7/2/480、护腿 6/2/450、靴子 3/2/390；
+     * 基础值略低于绯色金属，后续套装效果再补强度。
+     */
+    public static final ArmorMaterial HISOU = new ArmorMaterial() {
+        @Override
+        public int getDurabilityForType(ArmorItem.@NotNull Type type) {
+            return switch (type) {
+                case HELMET -> 330;
+                case CHESTPLATE -> 480;
+                case LEGGINGS -> 450;
+                case BOOTS -> 390;
+            };
+        }
 
-            @Override
-            public int getDefenseForType(ArmorItem.Type type) {
-                return type == piece ? defense : 0;
-            }
+        @Override
+        public int getDefenseForType(ArmorItem.@NotNull Type type) {
+            return switch (type) {
+                case HELMET -> 3;
+                case CHESTPLATE -> 7;
+                case LEGGINGS -> 6;
+                case BOOTS -> 3;
+            };
+        }
 
-            @Override
-            public int getEnchantmentValue() {
-                return 30;
-            }
+        @Override
+        public int getEnchantmentValue() {
+            return 30;
+        }
 
-            @Override
-            public @NotNull SoundEvent getEquipSound() {
-                return SoundEvents.ARMOR_EQUIP_DIAMOND;
-            }
+        @Override
+        public @NotNull SoundEvent getEquipSound() {
+            return SoundEvents.ARMOR_EQUIP_DIAMOND;
+        }
 
-            @Override
-            public @NotNull Ingredient getRepairIngredient() {
-                return Ingredient.of(ModItems.KOGASA_INGOT.get());
-            }
+        @Override
+        public @NotNull Ingredient getRepairIngredient() {
+            return Ingredient.of(ModItems.TENSHI_INGOT.get());
+        }
 
-            @Override
-            public @NotNull String getName() {
-                return KogasaAddiction.MODID + ":" + name;
-            }
+        @Override
+        public @NotNull String getName() {
+            return KogasaAddiction.MODID + ":hisou";
+        }
 
-            @Override
-            public float getToughness() {
-                return toughness;
-            }
+        @Override
+        public float getToughness() {
+            return 2.0F;
+        }
 
-            @Override
-            public float getKnockbackResistance() {
-                return knockback;
-            }
-        };
-    }
-
-    public static final ArmorMaterial GOGGLES = material(
-            "kogasa_goggles", ArmorItem.Type.HELMET, 3, 1.0F, 0.0F);
-    public static final ArmorMaterial CLOAK = material(
-            "marisa_cloak", ArmorItem.Type.CHESTPLATE, 3, 6.0F, 0.0F);
-    public static final ArmorMaterial PANTS = material(
-            "reimu_shrine_maiden_outfit", ArmorItem.Type.LEGGINGS, 7, 1.0F, 1.0F);
-    public static final ArmorMaterial GETA = material(
-            "aya_geta", ArmorItem.Type.BOOTS, 2, 1.0F, 0.0F);
+        @Override
+        public float getKnockbackResistance() {
+            return 0.1F;
+        }
+    };
 }

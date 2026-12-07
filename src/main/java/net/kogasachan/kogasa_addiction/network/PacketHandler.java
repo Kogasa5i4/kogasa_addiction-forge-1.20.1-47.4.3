@@ -67,10 +67,5 @@ public class PacketHandler {
                 .consumerMainThread(HeldItemSyncPacket::handle)
                 .add();
 
-        INSTANCE.messageBuilder(ArmorAdjustPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
-                .encoder(ArmorAdjustPacket::encode)
-                .decoder(ArmorAdjustPacket::new)
-                .consumerMainThread(ArmorAdjustPacket::handle)
-                .add();
     }
 }

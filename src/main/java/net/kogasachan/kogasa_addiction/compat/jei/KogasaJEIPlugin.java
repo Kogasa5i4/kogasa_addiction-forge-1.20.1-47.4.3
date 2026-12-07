@@ -102,11 +102,11 @@ public class KogasaJEIPlugin implements IModPlugin {
         equipmentTags.put(ModItems.TENSHI_CHESTPLATE.get(), List.of(Tags.Items.ARMORS_CHESTPLATES));
         equipmentTags.put(ModItems.TENSHI_LEGGINGS.get(), List.of(Tags.Items.ARMORS_LEGGINGS));
         equipmentTags.put(ModItems.TENSHI_BOOTS.get(), List.of(Tags.Items.ARMORS_BOOTS));
-        // 专业化四件套与天子套放在同一组强化页展示。
-        equipmentTags.put(ModItems.KOGASA_GOGGLES.get(), List.of(Tags.Items.ARMORS_HELMETS));
-        equipmentTags.put(ModItems.MARISA_CLOAK.get(), List.of(Tags.Items.ARMORS_CHESTPLATES));
-        equipmentTags.put(ModItems.REIMU_SHRINE_MAIDEN_OUTFIT.get(), List.of(Tags.Items.ARMORS_LEGGINGS));
-        equipmentTags.put(ModItems.AYA_GETA.get(), List.of(Tags.Items.ARMORS_BOOTS));
+        // 绯想天衣与天子套放在同一组强化页展示。
+        equipmentTags.put(ModItems.HISOU_HELMET.get(), List.of(Tags.Items.ARMORS_HELMETS));
+        equipmentTags.put(ModItems.HISOU_CHESTPLATE.get(), List.of(Tags.Items.ARMORS_CHESTPLATES));
+        equipmentTags.put(ModItems.HISOU_LEGGINGS.get(), List.of(Tags.Items.ARMORS_LEGGINGS));
+        equipmentTags.put(ModItems.HISOU_BOOTS.get(), List.of(Tags.Items.ARMORS_BOOTS));
         equipmentTags.put(ModItems.AYA_BOW.get(), List.of(Tags.Items.TOOLS_BOWS));
         equipmentTags.put(ModItems.AYA_CROSSBOW.get(), List.of(Tags.Items.TOOLS_CROSSBOWS));
         // 咲夜飞刀：运行时 matchesReinforcementMaterial 走三叉戟特例，接受三叉戟 / 剑 / 刀
@@ -445,10 +445,10 @@ public class KogasaJEIPlugin implements IModPlugin {
                 ModItems.KOGASA_MINING_HAMMER.get(),
                 ModItems.KOGASA_MINING_SHOVEL.get(),
                 ModItems.KOGASA_GARDEN_SCYTHE.get(),
-                ModItems.KOGASA_GOGGLES.get(),
-                ModItems.MARISA_CLOAK.get(),
-                ModItems.REIMU_SHRINE_MAIDEN_OUTFIT.get(),
-                ModItems.AYA_GETA.get(),
+                ModItems.HISOU_HELMET.get(),
+                ModItems.HISOU_CHESTPLATE.get(),
+                ModItems.HISOU_LEGGINGS.get(),
+                ModItems.HISOU_BOOTS.get(),
                 ModItems.TENSHI_HELMET.get(),
                 ModItems.TENSHI_CHESTPLATE.get(),
                 ModItems.TENSHI_LEGGINGS.get(),

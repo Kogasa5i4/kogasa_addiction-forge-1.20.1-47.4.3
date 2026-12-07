@@ -23,17 +23,8 @@ public enum KogasaSpecialization {
     /** 园艺镰：范围收割成熟作物并自动补种，额外作物产出。 */
     GARDEN_SCYTHE("garden_scythe", new KogasaSpecializationProfile(3.0D, -2.8D, 1.0D, 2)),
 
-    /** 护目镜：可切换永久效果 + 状态免疫。 */
-    GOGGLES("goggles", new KogasaSpecializationProfile(0.0D, 0.0D)),
-
-    /** 斗篷：低护甲、高韧性、法强联动。 */
-    CLOAK("cloak", new KogasaSpecializationProfile(0.0D, 0.0D)),
-
-    /** 长裤：可开关飞行、低韧性高护甲、高击退抗性。 */
-    PANTS("pants", new KogasaSpecializationProfile(0.0D, 0.0D)),
-
-    /** 木屐：跳跃/台阶/移速/攻速/摔落减免。 */
-    GETA("geta", new KogasaSpecializationProfile(0.0D, 0.0D));
+    /** 绯想天衣：由绯色金属重铸的天子专业化套装。 */
+    HISOU("hisou", new KogasaSpecializationProfile(0.0D, 0.0D));
 
     private final String id;
     private final KogasaSpecializationProfile profile;

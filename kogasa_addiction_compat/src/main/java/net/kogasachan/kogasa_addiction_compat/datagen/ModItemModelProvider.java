@@ -18,5 +18,6 @@ public class ModItemModelProvider extends ItemModelProvider {
     @Override
     protected void registerModels() {
         basicItem(CompatRegistry.RAINBOW_CRYSTAL.get());
+        basicItem(CompatRegistry.EQUIPMENT_BLUEPRINT.get());
     }
 }

@@ -123,12 +123,13 @@ public final class CompatConfig {
                 .define("enableCompatEquipment", true);
 
         GENERIC_EQUIPMENT = builder
-                .comment("Items whose class does not extend SwordItem/DiggerItem/TridentItem/etc. but should still be treated as generic equipment when combined with a rainbow crystal.\n" +
-                        "Default: cataclysm:* (Cataclysm weapons extend plain Item).\n" +
-                        "Only items with attack attributes, mining speed, or max damage > 0 are eligible; armor is excluded.\n" +
-                        "类没有继承原版武器/工具基类、但需要按通用装备兼容的物品。支持 * 通配符。\n" +
-                        "默认 cataclysm:*（灾变武器直接继承 Item）。\n" +
-                        "仅攻击属性/挖掘速度/有耐久度的物品生效，护甲除外。")
+                .comment("""
+                        Items whose class does not extend SwordItem/DiggerItem/TridentItem/etc. but should still be treated as generic equipment when combined with a rainbow crystal.
+                        Default: cataclysm:* (Cataclysm weapons extend plain Item).
+                        Only items with attack attributes, mining speed, or max damage > 0 are eligible; armor is excluded.
+                        类没有继承原版武器/工具基类、但需要按通用装备兼容的物品。支持 * 通配符。
+                        默认 cataclysm:*（灾变武器直接继承 Item）。
+                        仅攻击属性/挖掘速度/有耐久度的物品生效，护甲除外。""")
                 .defineListAllowEmpty("genericEquipment",
                         List.of("cataclysm:*"),
                         o -> o instanceof String s && !s.isBlank());

@@ -20,18 +20,18 @@ public abstract class YhDanmakuSetHealthMixin {
                     target = "Lnet/minecraft/world/entity/LivingEntity;setHealth(F)V",
                     remap = true),
             require = 0, remap = false)
-    private void kogasa$replaceDanmakuSetHealth(LivingEntity target, float newHealth) {
+    private void kogasa$replaceDanmakuSetHealth(LivingEntity target, float pHealth) {
         if (!BossTweaks.replaceYhDanmakuSetHealth()) {
-            target.setHealth(newHealth);
+            target.setHealth(pHealth);
             return;
         }
         if (!(target instanceof Player)) {
-            target.setHealth(newHealth);
+            target.setHealth(pHealth);
             return;
         }
-        float damage = target.getHealth() - newHealth;
+        float damage = target.getHealth() - pHealth;
         if (damage <= 0.0F) {
-            target.setHealth(newHealth);
+            target.setHealth(pHealth);
             return;
         }
         target.hurt(target.level().damageSources().genericKill(), damage);

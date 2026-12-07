@@ -3,10 +3,7 @@ package net.kogasachan.kogasa_addiction.item;
 import net.kogasachan.kogasa_addiction.KogasaAddiction;
 import net.kogasachan.kogasa_addiction.ability.KogasaAbility;
 import net.kogasachan.kogasa_addiction.ability.KogasaAbilityRegistry;
-import net.kogasachan.kogasa_addiction.item.armor.AyaGetaItem;
-import net.kogasachan.kogasa_addiction.item.armor.KogasaGogglesItem;
-import net.kogasachan.kogasa_addiction.item.armor.MarisaCloakItem;
-import net.kogasachan.kogasa_addiction.item.armor.ReimuShrineMaidenOutfitItem;
+import net.kogasachan.kogasa_addiction.item.armor.HisouArmorItem;
 import net.kogasachan.kogasa_addiction.item.specialization.KogasaSpecializationArmorMaterials;
 import net.kogasachan.kogasa_addiction.item.tool.*;
 import net.minecraft.ChatFormatting;
@@ -101,25 +98,25 @@ public class ModItems {
     );
 
     // 护甲
-    public static final RegistryObject<Item> KOGASA_GOGGLES = ITEMS.register(
-            "kogasa_goggles",
-            () -> new KogasaGogglesItem(KogasaSpecializationArmorMaterials.GOGGLES,
-                    new Item.Properties().fireResistant().rarity(Rarity.EPIC))
+    public static final RegistryObject<Item> HISOU_HELMET = ITEMS.register(
+            "hisou_helmet",
+            () -> new HisouArmorItem(KogasaSpecializationArmorMaterials.HISOU,
+                    ArmorItem.Type.HELMET, new Item.Properties().fireResistant().rarity(Rarity.EPIC))
     );
-    public static final RegistryObject<Item> MARISA_CLOAK = ITEMS.register(
-            "marisa_cloak",
-            () -> new MarisaCloakItem(KogasaSpecializationArmorMaterials.CLOAK,
-                    new Item.Properties().fireResistant().rarity(Rarity.EPIC))
+    public static final RegistryObject<Item> HISOU_CHESTPLATE = ITEMS.register(
+            "hisou_chestplate",
+            () -> new HisouArmorItem(KogasaSpecializationArmorMaterials.HISOU,
+                    ArmorItem.Type.CHESTPLATE, new Item.Properties().fireResistant().rarity(Rarity.EPIC))
     );
-    public static final RegistryObject<Item> REIMU_SHRINE_MAIDEN_OUTFIT = ITEMS.register(
-            "reimu_shrine_maiden_outfit",
-            () -> new ReimuShrineMaidenOutfitItem(KogasaSpecializationArmorMaterials.PANTS,
-                    new Item.Properties().fireResistant().rarity(Rarity.EPIC))
+    public static final RegistryObject<Item> HISOU_LEGGINGS = ITEMS.register(
+            "hisou_leggings",
+            () -> new HisouArmorItem(KogasaSpecializationArmorMaterials.HISOU,
+                    ArmorItem.Type.LEGGINGS, new Item.Properties().fireResistant().rarity(Rarity.EPIC))
     );
-    public static final RegistryObject<Item> AYA_GETA = ITEMS.register(
-            "aya_geta",
-            () -> new AyaGetaItem(KogasaSpecializationArmorMaterials.GETA,
-                    new Item.Properties().fireResistant().rarity(Rarity.EPIC))
+    public static final RegistryObject<Item> HISOU_BOOTS = ITEMS.register(
+            "hisou_boots",
+            () -> new HisouArmorItem(KogasaSpecializationArmorMaterials.HISOU,
+                    ArmorItem.Type.BOOTS, new Item.Properties().fireResistant().rarity(Rarity.EPIC))
     );
 
     public static final RegistryObject<Item> TENSHI_HELMET = ITEMS.register(

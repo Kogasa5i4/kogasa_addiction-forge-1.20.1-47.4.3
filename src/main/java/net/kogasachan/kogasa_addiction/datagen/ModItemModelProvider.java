@@ -53,10 +53,10 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.TENSHI_CHESTPLATE.get());
         basicItem(ModItems.TENSHI_LEGGINGS.get());
         basicItem(ModItems.TENSHI_BOOTS.get());
-        basicItem(ModItems.KOGASA_GOGGLES.get());
-        basicItem(ModItems.MARISA_CLOAK.get());
-        basicItem(ModItems.REIMU_SHRINE_MAIDEN_OUTFIT.get());
-        basicItem(ModItems.AYA_GETA.get());
+        basicItem(ModItems.HISOU_HELMET.get());
+        basicItem(ModItems.HISOU_CHESTPLATE.get());
+        basicItem(ModItems.HISOU_LEGGINGS.get());
+        basicItem(ModItems.HISOU_BOOTS.get());
 
         // 4. 远程武器和箭矢
         basicItem(ModItems.AYA_ARROW.get());

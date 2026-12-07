@@ -58,6 +58,7 @@ public final class KogasaCompatAddon {
     private void onBuildCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(CompatRegistry.RAINBOW_CRYSTAL.get());
+            event.accept(CompatRegistry.EQUIPMENT_BLUEPRINT.get());
         } else if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(CompatRegistry.RAINBOW_ORE_ITEM.get());
         }

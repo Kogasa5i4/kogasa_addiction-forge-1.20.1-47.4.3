@@ -118,44 +118,6 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_ingot", has(ModItems.KOGASA_INGOT.get()))
                 .save(writer);
 
-        // 护目镜
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.KOGASA_GOGGLES.get())
-                .pattern("III")
-                .pattern("S S")
-                .define('I', ModItems.KOGASA_INGOT.get())
-                .define('S', Items.NETHERITE_INGOT)
-                .unlockedBy("has_ingot", has(ModItems.KOGASA_INGOT.get()))
-                .save(writer);
-
-        // 斗篷
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.MARISA_CLOAK.get())
-                .pattern("S S")
-                .pattern("III")
-                .pattern("III")
-                .define('I', ModItems.MARISA_INGOT.get())
-                .define('S', Items.NETHERITE_INGOT)
-                .unlockedBy("has_ingot", has(ModItems.MARISA_INGOT.get()))
-                .save(writer);
-
-        // 长裤
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.REIMU_SHRINE_MAIDEN_OUTFIT.get())
-                .pattern("III")
-                .pattern("I I")
-                .pattern("S S")
-                .define('I', ModItems.REIMU_INGOT.get())
-                .define('S', Items.NETHERITE_INGOT)
-                .unlockedBy("has_ingot", has(ModItems.REIMU_INGOT.get()))
-                .save(writer);
-
-        // 木屐
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.AYA_GETA.get())
-                .pattern("S S")
-                .pattern("I I")
-                .define('I', ModItems.AYA_INGOT.get())
-                .define('S', Items.NETHERITE_INGOT)
-                .unlockedBy("has_ingot", has(ModItems.AYA_INGOT.get()))
-                .save(writer);
-
         // 天子头盔
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.TENSHI_HELMET.get())
                 .pattern("III")

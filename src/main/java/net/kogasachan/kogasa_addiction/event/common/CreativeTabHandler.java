@@ -32,10 +32,10 @@ public class CreativeTabHandler {
             event.accept(ModItems.TENSHI_CHESTPLATE);
             event.accept(ModItems.TENSHI_LEGGINGS);
             event.accept(ModItems.TENSHI_BOOTS);
-            event.accept(ModItems.KOGASA_GOGGLES);
-            event.accept(ModItems.MARISA_CLOAK);
-            event.accept(ModItems.REIMU_SHRINE_MAIDEN_OUTFIT);
-            event.accept(ModItems.AYA_GETA);
+            event.accept(ModItems.HISOU_HELMET);
+            event.accept(ModItems.HISOU_CHESTPLATE);
+            event.accept(ModItems.HISOU_LEGGINGS);
+            event.accept(ModItems.HISOU_BOOTS);
             event.accept(ModItems.AYA_BOW);
             event.accept(ModItems.AYA_CROSSBOW);
             event.accept(ModItems.AYA_ARROW);

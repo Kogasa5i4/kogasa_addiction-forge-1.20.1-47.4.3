@@ -47,6 +47,10 @@ public final class CompatRegistry {
     public static final RegistryObject<Item> RAINBOW_CRYSTAL = ITEMS.register("rainbow_crystal",
             () -> new RainbowCrystalItem(new Item.Properties().fireResistant()));
 
+    /** 空白装备蓝图；写入目标 ID 后与主模组非专业化装备合成。 */
+    public static final RegistryObject<Item> EQUIPMENT_BLUEPRINT = ITEMS.register("equipment_blueprint",
+            () -> new EquipmentBlueprintItem(new Item.Properties().fireResistant().stacksTo(1)));
+
     public static final RegistryObject<Item> RAINBOW_ORE_ITEM = ITEMS.register("rainbow_ore",
             () -> new BlockItem(RAINBOW_ORE.get(), new Item.Properties().fireResistant()));
 

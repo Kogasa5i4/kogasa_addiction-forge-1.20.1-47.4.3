@@ -44,6 +44,19 @@ public final class TaczEventHandler {
 
     public static void register() {
         MinecraftForge.EVENT_BUS.register(new TaczEventHandler());
+
+        // GunFirePostEvent 是较新的 TaCZ API；旧版 1.1.8 没有这个类。
+        // 先探测类是否存在，再反射加载独立处理器，避免旧版注册事件时 NoClassDefFoundError。
+        try {
+            Class.forName("com.tacz.guns.api.event.common.GunFirePostEvent");
+            Class<?> handlerClass = Class.forName(
+                    "net.kogasachan.kogasa_addiction_compat.compat.tacz.TaczGunFirePostHandler");
+            MinecraftForge.EVENT_BUS.register(handlerClass.getDeclaredConstructor().newInstance());
+        } catch (ClassNotFoundException e) {
+            LOGGER.info("TaCZ GunFirePostEvent not present; skipping post-fire ammo refund hook");
+        } catch (ReflectiveOperationException e) {
+            LOGGER.warn("Failed to register TaCZ GunFirePost handler", e);
+        }
     }
 
     /**
@@ -156,17 +169,6 @@ public final class TaczEventHandler {
     @SubscribeEvent
     public void onGunMelee(GunMeleeEvent event) {
         growFromGun(event.getShooter(), event.getGunItemStack(), event.getLogicalSide());
-    }
-
-    @SubscribeEvent
-    public void onGunFirePost(com.tacz.guns.api.event.common.GunFirePostEvent event) {
-        if (event.getLogicalSide() != LogicalSide.SERVER) return;
-        if (!(event.getShooter() instanceof ServerPlayer player)) return;
-        ItemStack stack = event.getGunItemStack();
-        if (!TaczCompat.isGun(stack) || !KogasaCompat.isCompatible(stack)) return;
-        double chance = KogasaEquipmentHelper.getNoConsumeArrowChance(stack);
-        if (chance <= 0.0D || player.getRandom().nextDouble() >= chance) return;
-        TaczCompat.restoreOneAmmo(stack);
     }
 
     private void growFromGun(net.minecraft.world.entity.LivingEntity shooter,

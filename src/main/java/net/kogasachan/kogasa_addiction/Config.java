@@ -39,9 +39,10 @@ public class Config {
      * 成长达到该值时自动解封（恢复全力 + 结算成长附魔）。
      */
     public static final ForgeConfigSpec.DoubleValue LOCKED_EQUIPMENT_UNLOCK_GROWTH = BUILDER
-            .comment("Growth value at which loot \"sealed\" equipment automatically unlocks.\n" +
-                    "Sealed equipment has -50% attributes and inactive abilities until then.\n" +
-                    "战利品开出的封印装备在封印期间属性 -50% 且能力不生效，成长达到该值时自动解封。")
+            .comment("""
+                    Growth value at which loot "sealed" equipment automatically unlocks.
+                    Sealed equipment has -50% attributes and inactive abilities until then.
+                    战利品开出的封印装备在封印期间属性 -50% 且能力不生效，成长达到该值时自动解封。""")
             .defineInRange("lockedEquipmentUnlockGrowth", 0.5, 0.0, 1.0);
 
     static {
@@ -169,17 +170,19 @@ public class Config {
                     o -> o instanceof String s && !s.isBlank());
 
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ATTRIBUTE_ABSORB_SCALE = BUILDER
-            .comment("Per-attribute absorption multiplier, format: attribute_id=value, e.g. irons_spellbooks:*=0.1.\n" +
-                    "Empty = all allowed attributes use 1.0; the first matching pattern wins; supports * and ? wildcards.\n" +
-                    "按属性配置吸收倍率，格式：属性ID=数值，例如 irons_spellbooks:*=0.1。\n" +
-                    "留空 = 所有允许属性倍率为 1.0；按列表顺序取第一个匹配项；支持 * 和 ? 通配符。")
+            .comment("""
+                    Per-attribute absorption multiplier, format: attribute_id=value, e.g. irons_spellbooks:*=0.1.
+                    Empty = all allowed attributes use 1.0; the first matching pattern wins; supports * and ? wildcards.
+                    按属性配置吸收倍率，格式：属性ID=数值，例如 irons_spellbooks:*=0.1。
+                    留空 = 所有允许属性倍率为 1.0；按列表顺序取第一个匹配项；支持 * 和 ? 通配符。""")
             .defineListAllowEmpty("attributeAbsorbScale", List.of(),
                     o -> o instanceof String s && s.contains("=") && !s.isBlank());
 
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DYNAMIC_STAT_CLASSES = BUILDER
-            .comment("Dynamic-stat equipment classes/packages. Their growth/NBT-driven values are NOT used as the absorption base; the stable fallback is used instead. Supports * and ? wildcards.\n" +
-                    "动态属性装备的类名/包名；这些装备不会用当前 NBT/成长后的属性作为吸收基准，而是使用稳定回退值。支持 * 和 ? 通配符。\n" +
-                    "Default: this mod, Tinkers' Construct, Tetra.")
+            .comment("""
+                    Dynamic-stat equipment classes/packages. Their growth/NBT-driven values are NOT used as the absorption base; the stable fallback is used instead. Supports * and ? wildcards.
+                    动态属性装备的类名/包名；这些装备不会用当前 NBT/成长后的属性作为吸收基准，而是使用稳定回退值。支持 * 和 ? 通配符。
+                    Default: this mod, Tinkers' Construct, Tetra.""")
             .defineListAllowEmpty("dynamicStatClasses",
                     List.of("net.kogasachan.kogasa_addiction.item.*",
                             "slimeknights.tconstruct.*",
@@ -231,10 +234,11 @@ public class Config {
                     o -> o instanceof String s && !s.isBlank());
 
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ATTRIBUTE_GROWTH_CAPS = BUILDER
-            .comment("Per-attribute cap for the final grown additive value, format: attribute_id=cap.\n" +
-                    "Empty = no cap; first matching pattern wins; supports * and ? wildcards.\n" +
-                    "按属性限制成长后的最终加值，格式：属性ID=上限。\n" +
-                    "留空 = 不限制；按列表顺序取第一个匹配项；支持 * 和 ? 通配符。")
+            .comment("""
+                    Per-attribute cap for the final grown additive value, format: attribute_id=cap.
+                    Empty = no cap; first matching pattern wins; supports * and ? wildcards.
+                    按属性限制成长后的最终加值，格式：属性ID=上限。
+                    留空 = 不限制；按列表顺序取第一个匹配项；支持 * 和 ? 通配符。""")
             .defineListAllowEmpty("attributeGrowthCaps", List.of(),
                     o -> o instanceof String s && s.contains("=") && !s.isBlank());
 
@@ -299,18 +303,20 @@ public class Config {
             .define("allowMaxLevelEnchants", true);
 
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> GROWTH_ENCHANT_BLACKLIST = BUILDER
-            .comment("Mode 1 (absolute blacklist): never granted by growth; existing copies are removed when the player logs in; the anvil will not produce items carrying them. Supports * wildcards.\n" +
-                    "Existing config files are not migrated automatically when this default list changes.\n" +
-                    "模式 1（绝对黑名单）：成长系统绝对不会授予；玩家进存档时清除已有附魔；铁砧也不会产出带这些附魔的物品。支持 * 通配符。\n" +
-                    "默认列表更新不会自动写入已有配置文件，升级后请手动补充。\n" +
-                    "Format: modid:enchantment_id, e.g. minecraft:riptide")
+            .comment("""
+                    Mode 1 (absolute blacklist): never granted by growth; existing copies are removed when the player logs in; the anvil will not produce items carrying them. Supports * wildcards.
+                    Existing config files are not migrated automatically when this default list changes.
+                    模式 1（绝对黑名单）：成长系统绝对不会授予；玩家进存档时清除已有附魔；铁砧也不会产出带这些附魔的物品。支持 * 通配符。
+                    默认列表更新不会自动写入已有配置文件，升级后请手动补充。
+                    Format: modid:enchantment_id, e.g. minecraft:riptide""")
             .defineListAllowEmpty("growthEnchantBlacklist", List.of(),
                     o -> o instanceof String s && !s.isBlank());
 
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> GROWTH_ENCHANT_UPGRADE_ONLY = BUILDER
-            .comment("Mode 2: if the item already has this enchantment it may still be upgraded; if it does not have it, it will never be granted. Supports * wildcards.\n" +
-                    "模式 2：本来没有就不给；本来就有的会正常升级。支持 * 通配符。\n" +
-                    "Format: modid:enchantment_id")
+            .comment("""
+                    Mode 2: if the item already has this enchantment it may still be upgraded; if it does not have it, it will never be granted. Supports * wildcards.
+                    模式 2：本来没有就不给；本来就有的会正常升级。支持 * 通配符。
+                    Format: modid:enchantment_id""")
             .defineListAllowEmpty("growthEnchantUpgradeOnly", List.of(
                             "minecraft:riptide",
                             "minecraft:silk_touch",
@@ -321,9 +327,10 @@ public class Config {
                     o -> o instanceof String s && !s.isBlank());
 
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> GROWTH_ENCHANT_FROZEN = BUILDER
-            .comment("Mode 3: if present, keep it unchanged and never upgrade it; if absent, never grant it. Supports * wildcards.\n" +
-                    "模式 3：本来有也不动、不升级；本来没有也不会给。支持 * 通配符。\n" +
-                    "Format: modid:enchantment_id")
+            .comment("""
+                    Mode 3: if present, keep it unchanged and never upgrade it; if absent, never grant it. Supports * wildcards.
+                    模式 3：本来有也不动、不升级；本来没有也不会给。支持 * 通配符。
+                    Format: modid:enchantment_id""")
             .defineListAllowEmpty("growthEnchantFrozen", List.of(
                             "*:*curse",
                             "*:curse*",
@@ -384,10 +391,11 @@ public class Config {
             .defineInRange("bowPierceGrowth", 0.5, 0.0, Double.MAX_VALUE);
 
     public static final ForgeConfigSpec.DoubleValue RANGED_DRAW_SPEED_ABSORB_RATIO = BUILDER
-            .comment("Fraction of the vanilla full-draw time absorbed as \"draw speed\" per bow/crossbow reinforcement.\n" +
-                    "0.1 = every reinforcement absorbs 10% of the 20 (bow) / 25 (crossbow) ticks needed to draw fully.\n" +
-                    "弓弩每次强化吸收的拉弓速度比例（相对原版拉满时间）。\n" +
-                    "0.1 = 每次强化吸收 20（弓）/ 25（弩）tick 的 10%，即拉满时间缩短 1 tick。")
+            .comment("""
+                    Fraction of the vanilla full-draw time absorbed as "draw speed" per bow/crossbow reinforcement.
+                    0.1 = every reinforcement absorbs 10% of the 20 (bow) / 25 (crossbow) ticks needed to draw fully.
+                    弓弩每次强化吸收的拉弓速度比例（相对原版拉满时间）。
+                    0.1 = 每次强化吸收 20（弓）/ 25（弩）tick 的 10%，即拉满时间缩短 1 tick。""")
             .defineInRange("rangedDrawSpeedAbsorbRatio", 0.1, 0.0, 1.0);
 
     public static final ForgeConfigSpec.DoubleValue BOW_MULTISHOT_2_GROWTH = BUILDER
@@ -472,11 +480,12 @@ public class Config {
             .defineInRange("abilitySlotInitialGrowth", 0.0, 0.0, Double.MAX_VALUE);
 
     public static final ForgeConfigSpec.DoubleValue ABILITY_SLOT_GROWTH_INCREMENT = BUILDER
-            .comment("Extra growth required for each additional ability slot (arithmetic progression).\n" +
-                    "Slot N unlocks at: abilitySlotInitialGrowth + (N-1) * abilitySlotGrowthIncrement.\n" +
-                    "Defaults 0 / 0.5: slots unlock at 0, 0.5, 1.0, 1.5 ... (capped by abilitySlotMax).\n" +
-                    "每个额外能力槽所需的成长增量（等差数列解锁）。\n" +
-                    "第 N 个槽在 初始值 + (N-1) × 增量 处解锁。默认 0 / 0.5：0、0.5、1.0、1.5 ...（受 abilitySlotMax 封顶）。")
+            .comment("""
+                    Extra growth required for each additional ability slot (arithmetic progression).
+                    Slot N unlocks at: abilitySlotInitialGrowth + (N-1) * abilitySlotGrowthIncrement.
+                    Defaults 0 / 0.5: slots unlock at 0, 0.5, 1.0, 1.5 ... (capped by abilitySlotMax).
+                    每个额外能力槽所需的成长增量（等差数列解锁）。
+                    第 N 个槽在 初始值 + (N-1) × 增量 处解锁。默认 0 / 0.5：0、0.5、1.0、1.5 ...（受 abilitySlotMax 封顶）。""")
             .defineInRange("abilitySlotGrowthIncrement", 0.5, 0.0001, Double.MAX_VALUE);
 
     public static final ForgeConfigSpec.IntValue ABILITY_SLOT_MAX = BUILDER
@@ -626,14 +635,15 @@ public class Config {
             .defineInRange("tenshiIngotChance", 0.105, 0.0, 1.0);
 
     public static final ForgeConfigSpec.BooleanValue TENSHI_INGOT_CONSUME_BLOCK = BUILDER
-            .comment("If true, the placed beacon-base block item is consumed when the ingot triggers.\n" +
-                    "Default false: the block is not consumed (pure bonus loot), which is the historic behavior.\n" +
-                    "NOTE: keeping this false means the player can repeatedly place the same block to keep rolling;\n" +
-                    "set it to true if you want each roll to cost one block.\n" +
-                    "天子锭触发时是否消耗被放置的方块物品。\n" +
-                    "默认 false：不消耗方块（纯额外奖励，与历史行为一致）。\n" +
-                    "注意：保持 false 意味着玩家可以反复放置同一方块持续触发；\n" +
-                    "如果希望每次触发消耗一个方块，请设为 true。")
+            .comment("""
+                    If true, the placed beacon-base block item is consumed when the ingot triggers.
+                    Default false: the block is not consumed (pure bonus loot), which is the historic behavior.
+                    NOTE: keeping this false means the player can repeatedly place the same block to keep rolling;
+                    set it to true if you want each roll to cost one block.
+                    天子锭触发时是否消耗被放置的方块物品。
+                    默认 false：不消耗方块（纯额外奖励，与历史行为一致）。
+                    注意：保持 false 意味着玩家可以反复放置同一方块持续触发；
+                    如果希望每次触发消耗一个方块，请设为 true。""")
             .define("tenshiIngotConsumeBlock", false);
 
     public static final ForgeConfigSpec.DoubleValue TENSHI_DOMAIN_THRESHOLD = BUILDER
@@ -677,10 +687,11 @@ public class Config {
             .defineInRange("tenshiResistanceThresholdDivisor", 4, 1, 20);
 
     public static final ForgeConfigSpec.BooleanValue TENSHI_BUFF_ALLOW_MODDED = BUILDER
-            .comment("Allow beneficial effects from non-minecraft namespaces in the Tenshi random buff pool.\n" +
-                    "Default false for safety; enable to let the whitelist/blacklist include modded effects.\n" +
-                    "是否允许非 minecraft 命名空间的正面效果进入天子随机增益池。\n" +
-                    "默认 false 以保证安全；启用后可用白名单/黑名单筛选模组效果。")
+            .comment("""
+                    Allow beneficial effects from non-minecraft namespaces in the Tenshi random buff pool.
+                    Default false for safety; enable to let the whitelist/blacklist include modded effects.
+                    是否允许非 minecraft 命名空间的正面效果进入天子随机增益池。
+                    默认 false 以保证安全；启用后可用白名单/黑名单筛选模组效果。""")
             .define("tenshiBuffAllowModded", false);
 
     public static final ForgeConfigSpec.IntValue TENSHI_BUFF_DURATION_SECONDS = BUILDER
@@ -699,17 +710,19 @@ public class Config {
             .defineInRange("tenshiBuffLevelCap", 4, 1, 255);
 
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> TENSHI_BUFF_WHITELIST = BUILDER
-            .comment("Tenshi random buff whitelist. Empty = all beneficial vanilla effects are allowed.\n" +
-                    "If non-empty, only matching effects can be chosen. Supports * and ? wildcards.\n" +
-                    "天子随机增益白名单。留空 = 允许所有原版正面效果；非空时只有匹配的效果会被选中。支持 * 和 ? 通配符。")
+            .comment("""
+                    Tenshi random buff whitelist. Empty = all beneficial vanilla effects are allowed.
+                    If non-empty, only matching effects can be chosen. Supports * and ? wildcards.
+                    天子随机增益白名单。留空 = 允许所有原版正面效果；非空时只有匹配的效果会被选中。支持 * 和 ? 通配符。""")
             .defineListAllowEmpty("tenshiBuffWhitelist", List.of(),
                     o -> o instanceof String s && !s.isBlank());
 
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> TENSHI_BUFF_BLACKLIST = BUILDER
-            .comment("Tenshi random buff blacklist. Applied after the whitelist; matching effects are always excluded.\n" +
-                    "Defaults exclude Instant Health and Hero of the Village. Supports * and ? wildcards.\n" +
-                    "天子随机增益黑名单。在白名单之后生效；匹配的效果一律排除。支持 * 和 ? 通配符。\n" +
-                    "默认排除瞬间治疗与村庄英雄。")
+            .comment("""
+                    Tenshi random buff blacklist. Applied after the whitelist; matching effects are always excluded.
+                    Defaults exclude Instant Health and Hero of the Village. Supports * and ? wildcards.
+                    天子随机增益黑名单。在白名单之后生效；匹配的效果一律排除。支持 * 和 ? 通配符。
+                    默认排除瞬间治疗与村庄英雄。""")
             .defineListAllowEmpty("tenshiBuffBlacklist",
                     List.of("minecraft:heal", "minecraft:hero_of_the_villager"),
                     o -> o instanceof String s && !s.isBlank());
@@ -887,97 +900,6 @@ public class Config {
                     "从战利品池排除的妖归物品 ID，支持 * 和 ? 通配符。")
             .defineListAllowEmpty("lootBlacklist", List.of(),
                     o -> o instanceof String s && !s.isBlank());
-
-    static {
-        BUILDER.pop();
-    }
-
-    static {
-        BUILDER.push("specializedArmor");
-    }
-
-    public static final ForgeConfigSpec.IntValue KOGASA_GOGGLES_NIGHT_VISION_DURATION = BUILDER
-            .comment("Night Vision duration in ticks. Must stay above 200 (10 s) to avoid flicker.\n" +
-                    "夜视持续时间（tick），需大于 200（10 秒）以避免闪烁。")
-            .defineInRange("kogasaGogglesNightVisionDuration", 300, 201, 2400);
-
-    public static final ForgeConfigSpec.IntValue KOGASA_GOGGLES_EFFECT_DURATION = BUILDER
-            .comment("Duration of the other goggles effects in ticks.\n" +
-                    "护目镜其它效果的持续时间（tick）。")
-            .defineInRange("kogasaGogglesEffectDuration", 60, 20, 2400);
-
-    public static final ForgeConfigSpec.DoubleValue MARISA_CLOAK_SPELL_POWER = BUILDER
-            .comment("Spell power added by the cloak for each matching magic attribute. 0.15 = +15%.\n" +
-                    "斗篷为每个匹配的魔法属性提供的法强，0.15 = +15%。")
-            .defineInRange("marisaCloakSpellPower", 0.15D, 0.0D, 10.0D);
-
-    public static final ForgeConfigSpec.DoubleValue MARISA_CLOAK_HEALTH_PER_SLOT = BUILDER
-            .comment("Max health granted by the cloak per absorbed value. 4.0 = +4 HP per absorb.\n" +
-                    "斗篷每点吸收值提供的最大生命值，4.0 = 每点 +4。")
-            .defineInRange("marisaCloakHealthPerSlot", 4.0D, 0.0D, 100.0D);
-
-    public static final ForgeConfigSpec.DoubleValue MARISA_CLOAK_FULL_SLOT_BONUS = BUILDER
-            .comment("Extra max health when the cloak absorption is full. Default 2.\n" +
-                    "斗篷吸收满值时额外提供的最大生命值，默认 2。")
-            .defineInRange("marisaCloakFullSlotBonus", 2.0D, 0.0D, 100.0D);
-
-    public static final ForgeConfigSpec.DoubleValue MARISA_CLOAK_MAX_HEALTH_BONUS = BUILDER
-            .comment("Maximum max-health bonus from the cloak. Default 30 (7 * 4 + 2).\n" +
-                    "斗篷提供的最大生命值加成上限，默认 30（7 * 4 + 2）。")
-            .defineInRange("marisaCloakMaxHealthBonus", 30.0D, 0.0D, 1000.0D);
-
-    public static final ForgeConfigSpec.IntValue KOGASA_GOGGLES_DEFENSE = BUILDER
-            .comment("Goggles armor points.\n护目镜护甲值。")
-            .defineInRange("kogasaGogglesDefense", 3, 0, 30);
-    public static final ForgeConfigSpec.DoubleValue KOGASA_GOGGLES_TOUGHNESS = BUILDER
-            .comment("Goggles armor toughness.\n护目镜韧性。")
-            .defineInRange("kogasaGogglesToughness", 1.0D, 0.0D, 30.0D);
-
-    public static final ForgeConfigSpec.IntValue MARISA_CLOAK_DEFENSE = BUILDER
-            .comment("Cloak armor points.\n斗篷护甲值。")
-            .defineInRange("marisaCloakDefense", 3, 0, 30);
-    public static final ForgeConfigSpec.DoubleValue MARISA_CLOAK_TOUGHNESS = BUILDER
-            .comment("Cloak armor toughness.\n斗篷韧性。")
-            .defineInRange("marisaCloakToughness", 6.0D, 0.0D, 30.0D);
-
-    public static final ForgeConfigSpec.IntValue REIMU_SHRINE_MAIDEN_OUTFIT_DEFENSE = BUILDER
-            .comment("Pants armor points.\n长裤护甲值。")
-            .defineInRange("reimuShrineMaidenOutfitDefense", 7, 0, 30);
-    public static final ForgeConfigSpec.DoubleValue REIMU_SHRINE_MAIDEN_OUTFIT_TOUGHNESS = BUILDER
-            .comment("Pants armor toughness.\n长裤韧性。")
-            .defineInRange("reimuShrineMaidenOutfitToughness", 1.0D, 0.0D, 30.0D);
-    public static final ForgeConfigSpec.DoubleValue REIMU_SHRINE_MAIDEN_OUTFIT_KNOCKBACK_RESISTANCE = BUILDER
-            .comment("Pants knockback resistance, 0~1.\n长裤击退抗性，0~1。")
-            .defineInRange("reimuShrineMaidenOutfitKnockbackResistance", 1.0D, 0.0D, 1.0D);
-
-    public static final ForgeConfigSpec.IntValue AYA_GETA_DEFENSE = BUILDER
-            .comment("Geta armor points.\n木屐护甲值。")
-            .defineInRange("ayaGetaDefense", 2, 0, 30);
-    public static final ForgeConfigSpec.DoubleValue AYA_GETA_TOUGHNESS = BUILDER
-            .comment("Geta armor toughness.\n木屐韧性。")
-            .defineInRange("ayaGetaToughness", 1.0D, 0.0D, 30.0D);
-    public static final ForgeConfigSpec.DoubleValue AYA_GETA_SPEED = BUILDER
-            .comment("Geta movement speed bonus.\n木屐移动速度加成。")
-            .defineInRange("ayaGetaSpeed", 0.02D, 0.0D, 1.0D);
-    public static final ForgeConfigSpec.DoubleValue AYA_GETA_ATTACK_SPEED = BUILDER
-            .comment("Geta attack speed bonus.\n木屐攻击速度加成。")
-            .defineInRange("ayaGetaAttackSpeed", 0.05D, 0.0D, 1.0D);
-    public static final ForgeConfigSpec.DoubleValue AYA_GETA_STEP_PER_LEVEL = BUILDER
-            .comment("Extra step height per geta level. Level 0 means disabled.\n" +
-                    "每级木屐增加的台阶高度，0 级为关闭。")
-            .defineInRange("ayaGetaStepPerLevel", 0.5D, 0.0D, 3.0D);
-    public static final ForgeConfigSpec.DoubleValue AYA_GETA_JUMP_PER_LEVEL = BUILDER
-            .comment("Extra jump velocity per geta level. Level 0 means disabled.\n" +
-                    "每级木屐增加的跳跃速度，0 级为关闭。")
-            .defineInRange("ayaGetaJumpPerLevel", 0.08D, 0.0D, 1.0D);
-    public static final ForgeConfigSpec.DoubleValue AYA_GETA_FALL_REDUCTION_PER_LEVEL = BUILDER
-            .comment("Fall damage reduction per geta level, 0.25 = 25% per level.\n" +
-                    "每级木屐的摔落伤害减免，0.25 = 每级 25%。")
-            .defineInRange("ayaGetaFallReductionPerLevel", 0.25D, 0.0D, 1.0D);
-    public static final ForgeConfigSpec.DoubleValue AYA_GETA_FALL_REDUCTION_CAP = BUILDER
-            .comment("Maximum total fall damage reduction from geta. 1.0 = 100%.\n" +
-                    "木屐摔落伤害减免上限，1.0 = 100%。")
-            .defineInRange("ayaGetaFallReductionCap", 1.0D, 0.0D, 1.0D);
 
     static {
         BUILDER.pop();

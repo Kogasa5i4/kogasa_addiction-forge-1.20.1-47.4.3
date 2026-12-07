@@ -49,7 +49,6 @@ public final class KogasaCompat {
      */
     private static final List<Predicate<ItemStack>> COMBINABLE_PREDICATES = new ArrayList<>();
 
-    /** 附属注册额外的“自动兼容”判定（例如 SlashBlade 的 bladeState）。 */
     /**
      * 附属注册“可被彩虹水晶结合”的判定；不会自动变成兼容物品。
      */
@@ -57,6 +56,7 @@ public final class KogasaCompat {
         if (predicate != null) COMBINABLE_PREDICATES.add(predicate);
     }
 
+    /** 附属注册额外的“自动兼容”判定（例如 SlashBlade 的 bladeState）。 */
     public static void registerCompatibilityPredicate(Predicate<ItemStack> predicate) {
         if (predicate != null) EXTRA_COMPATIBILITY.add(predicate);
     }

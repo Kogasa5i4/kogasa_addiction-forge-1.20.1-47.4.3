@@ -25,20 +25,20 @@ public abstract class EntityKineticBulletMixin {
 
     @Inject(method = "<init>(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;ZLcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/pojo/data/gun/BulletData;)V",
             at = @At("TAIL"), remap = false)
-    private void kogasa$gravity(Level level, LivingEntity shooter, ItemStack gun,
+    private void kogasa$gravity(Level worldIn, LivingEntity throwerIn, ItemStack gunItem,
                                 ResourceLocation ammoId, ResourceLocation gunId,
                                 boolean isTracer, GunData gunData, BulletData bulletData,
                                 CallbackInfo ci) {
-        this.gravity = TaczCompat.applyGravity(gun, this.gravity);
+        this.gravity = TaczCompat.applyGravity(gunItem, this.gravity);
     }
 
     @Inject(method = "<init>(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;ZLcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/pojo/data/gun/BulletData;)V",
             at = @At("TAIL"), remap = false)
-    private void kogasa$gravityWithDisplay(Level level, LivingEntity shooter, ItemStack gun,
+    private void kogasa$gravityWithDisplay(Level worldIn, LivingEntity throwerIn, ItemStack gunItem,
                                            ResourceLocation ammoId, ResourceLocation gunId,
-                                           ResourceLocation gunDisplayId, boolean isTracer,
+                                           ResourceLocation gunDisplayId, boolean isTracerAmmo,
                                            GunData gunData, BulletData bulletData,
                                            CallbackInfo ci) {
-        this.gravity = TaczCompat.applyGravity(gun, this.gravity);
+        this.gravity = TaczCompat.applyGravity(gunItem, this.gravity);
     }
 }

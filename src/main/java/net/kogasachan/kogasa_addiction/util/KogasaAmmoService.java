@@ -126,6 +126,12 @@ public final class KogasaAmmoService {
                 || n.endsWith(".SpellParchment");
     }
 
+    /** 供兼容附属的“模仿法术物品”直接触发卷轴/聚晶/羊皮纸施法。 */
+    public static boolean castMagicItem(ItemStack ammo, ServerPlayer player) {
+        if (ammo.isEmpty() || player == null || !isSpellAmmo(ammo.getItem())) return false;
+        return castSpellAmmo(ammo, player);
+    }
+
     public static boolean isSpellAmmo(Item item) {
         return isIssScroll(item) || isGoetyFocus(item) || isArsSpell(item);
     }

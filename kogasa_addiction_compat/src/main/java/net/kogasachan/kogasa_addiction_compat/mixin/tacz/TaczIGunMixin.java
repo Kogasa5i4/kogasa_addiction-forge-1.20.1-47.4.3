@@ -54,9 +54,9 @@ public interface TaczIGunMixin {
     }
 
     /** 兼容 TACZ 的旧命名。 */
+    @Deprecated
     @Overwrite(remap = false)
     static FireMode getMainHandFireMode(LivingEntity entity) {
         return getMainhandFireMode(entity);
     }
-
 }

@@ -16,8 +16,8 @@
     "bosstweaks.YhEntityInvulMixin",
     "bosstweaks.YhYoukaiSetHealthMixin",
     "tacz.AttachmentDataUtilsMixin",
-      "tacz.TaczIGunMixin",
-    "tacz.EntityKineticBulletMixin"
+    "tacz.EntityKineticBulletMixin",
+    "tacz.TaczIGunMixin"
   ],
   "client": [
     "AbstractContainerScreenMixin",

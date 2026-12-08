@@ -93,7 +93,8 @@ public class FirstJoinRewardHandler {
         KogasaAbility ability = abilities[player.getRandom().nextInt(abilities.length)];
         KogasaAbilityData.addAbility(stack, ability);
 
-        giveItemToPlayer(player, stack);
+        // Inventory#add 会把传入的 ItemStack 数量扣到 0；发放用副本，返回原堆栈给命令显示名称。
+        giveItemToPlayer(player, stack.copy());
         KogasaAdvancementHelper.checkAndGrant(player, stack);
         KogasaAdvancementHelper.scanInventoryAndGrant(player);
         return stack;

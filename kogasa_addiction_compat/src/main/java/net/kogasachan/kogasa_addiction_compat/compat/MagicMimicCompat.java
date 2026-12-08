@@ -28,10 +28,46 @@ public final class MagicMimicCompat {
     private MagicMimicCompat() {
     }
 
+    private static final java.util.Set<String> MAGIC_EQUIPMENT_CLASSES = java.util.Set.of(
+            "io.redspace.ironsspellbooks.item.weapons.StaffItem",
+            "io.redspace.ironsspellbooks.item.SpellBook",
+            "io.redspace.ironsspellbooks.item.weapons.HitherThitherWand",
+            "com.hollingsworth.arsnouveau.common.items.Wand",
+            "com.hollingsworth.arsnouveau.common.items.SpellBook",
+            "com.Polarice3.Goety.common.items.magic.DarkStaff",
+            "com.Polarice3.Goety.common.items.magic.NamelessStaff",
+            "com.Polarice3.Goety.common.items.brew.WitchStaff");
+
+    /**
+     * 只接受法杖/法术书本体及其子类，不接受卷轴、Focus、符卡等消耗品。
+     */
+    public static boolean isMagicEquipment(ItemStack target) {
+        if (target.isEmpty()) return false;
+        Class<?> type = target.getItem().getClass();
+        while (type != null && type != Object.class) {
+            if (MAGIC_EQUIPMENT_CLASSES.contains(type.getName())) return true;
+            type = type.getSuperclass();
+        }
+        return false;
+    }
+
+    public static boolean matchesStaffMaterial(ItemStack left, ItemStack right) {
+        return net.kogasachan.kogasa_addiction.util.KogasaEquipmentHelper.isKogasaEquipment(left)
+                && isMagicEquipment(left) && isMagicEquipment(right);
+    }
+
     public static boolean isMagicTarget(ItemStack target) {
-        if (target.isEmpty() || target.getTag() == null) return false;
+        if (target.isEmpty()) return false;
         CompoundTag tag = target.getTag();
-        if (tag.contains("irons_spellbooks:spell_container", Tag.TAG_COMPOUND)) return true;
+        if (tag != null && tag.contains("irons_spellbooks:spell_container", Tag.TAG_COMPOUND)) {
+            return true;
+        }
+        return isMagicItem(target);
+    }
+
+    /** 按注册命名空间判断，不要求物品已有 NBT；用于蓝图目标识别。 */
+    public static boolean isMagicItem(ItemStack target) {
+        if (target.isEmpty()) return false;
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(target.getItem());
         return id != null && MAGIC_NAMESPACES.contains(id.getNamespace());
     }

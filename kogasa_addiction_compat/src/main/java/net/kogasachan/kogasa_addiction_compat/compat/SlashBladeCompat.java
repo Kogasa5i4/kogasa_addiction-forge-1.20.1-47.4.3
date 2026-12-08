@@ -4,7 +4,6 @@ import mods.flammpfeil.slashblade.SlashBlade;
 import mods.flammpfeil.slashblade.item.ItemSlashBlade;
 import mods.flammpfeil.slashblade.registry.slashblade.SlashBladeDefinition;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentHelper;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -130,10 +129,9 @@ public final class SlashBladeCompat {
         }
         if (!ModList.get().isLoaded("slashblade")) return List.of();
 
-        Level level = Minecraft.getInstance().level;
-        if (level == null && ServerLifecycleHooks.getCurrentServer() != null) {
-            level = ServerLifecycleHooks.getCurrentServer().overworld();
-        }
+        Level level = ServerLifecycleHooks.getCurrentServer() == null
+                ? null
+                : ServerLifecycleHooks.getCurrentServer().overworld();
         if (level == null) return List.of();
 
         try {

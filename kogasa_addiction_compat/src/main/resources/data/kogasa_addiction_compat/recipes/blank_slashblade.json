@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "slashblade"
+    }
+  ],
+  "ingredients": [
+    {
+      "type": "kogasa_addiction_compat:display_nbt",
+      "item": "slashblade:slashblade",
+      "nbt": "{bladeState:{translationKey:\"item.slashblade.slashblade\",ModelName:\"slashblade:model/blade.obj\",TextureName:\"slashblade:model/blade.png\",baseAttackModifier:4.0f}}"
+    },
+    {
+      "item": "kogasa_addiction:kogasa_ingot"
+    }
+  ],
+  "result": {
+    "item": "kogasa_addiction_compat:blank_slashblade"
+  }
+}

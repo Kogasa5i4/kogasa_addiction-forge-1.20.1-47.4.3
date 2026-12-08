@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "tacz"
+    }
+  ],
+  "ingredients": [
+    {
+      "type": "kogasa_addiction_compat:display_nbt",
+      "item": "tacz:glock_17",
+      "nbt": "{GunId:\"tacz:glock_17\",GunDisplayId:\"tacz:glock_17\"}"
+    },
+    {
+      "item": "kogasa_addiction:kogasa_ingot"
+    }
+  ],
+  "result": {
+    "item": "kogasa_addiction_compat:blank_gun",
+    "nbt": "{GunId:\"tacz:glock_17\",GunDisplayId:\"tacz:glock_17\"}"
+  }
+}

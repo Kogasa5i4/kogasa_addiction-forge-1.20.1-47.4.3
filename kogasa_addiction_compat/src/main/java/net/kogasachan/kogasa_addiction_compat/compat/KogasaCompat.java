@@ -27,7 +27,7 @@ import java.util.function.Predicate;
  *   <li>被彩虹水晶“结合”过、带标记 NBT 的物品；</li>
  *   <li>数据包里 {@code #kogasa_addiction_compat:compatible} 标签内的物品。</li>
  * </ol>
- * 并且要求配置总开关开启（默认关闭）。
+ * 外部物品还要求配置总开关开启（默认关闭）；本模组原生装备（含空白装备）不受此开关影响。
  */
 public final class KogasaCompat {
 
@@ -73,11 +73,15 @@ public final class KogasaCompat {
      * 是否应用本模组机制（本模组装备也返回 true，但总开关关闭时一律 false）
      */
     public static boolean isCompatible(ItemStack stack) {
-        if (stack.isEmpty() || !isEnabled()) {
+        if (stack.isEmpty()) {
             return false;
         }
+        // 本模组原生装备（包括条件注册的空白装备）不受兼容总开关影响。
         if (stack.getItem() instanceof IKogasaEquipment) {
             return true;
+        }
+        if (!isEnabled()) {
+            return false;
         }
         for (Predicate<ItemStack> predicate : EXTRA_COMPATIBILITY) {
             try {
@@ -102,7 +106,8 @@ public final class KogasaCompat {
      *
      * <p>只接受“装备型”物品：原版武器/工具/弓弩、带攻击属性或挖掘速度的物品、
      * 有耐久的可损坏物品，或 genericEquipment 列表内明确放行的物品。
-     * 水桶/方块/食物等没有耐久也没有装备属性的物品会被拒绝；护甲暂不接管。
+     * 水桶/方块/食物等没有耐久也没有装备属性的物品会被拒绝；护甲、Curios 以及
+     * genericEquipment 列表中的装备可结合。
      */
     public static boolean canCombine(ItemStack stack) {
         if (stack.isEmpty() || !isEnabled()) {

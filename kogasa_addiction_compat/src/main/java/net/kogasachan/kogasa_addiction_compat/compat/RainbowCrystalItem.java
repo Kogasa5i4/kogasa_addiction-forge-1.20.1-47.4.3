@@ -27,7 +27,8 @@ public class RainbowCrystalItem extends Item {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, List<Component> tooltip, @NotNull TooltipFlag flag) {
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
+        if (!KogasaCompat.isEnabled()) return;
         tooltip.add(Component.translatable("item.kogasa_addiction_compat.rainbow_crystal.tooltip")
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("item.kogasa_addiction_compat.rainbow_crystal.tooltip2")

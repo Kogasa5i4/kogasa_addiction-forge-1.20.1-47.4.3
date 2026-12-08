@@ -28,7 +28,7 @@ import java.util.Map;
  * 用 {@code clearModifiers()} + 主模组同一套 {@link KogasaEquipmentHelper} 计算，
  * 数值与 tooltip 都和本模组物品保持一致。
  *
- * <p>其他模组物品（自定义属性管线）暂不接管，避免清掉它们的修饰符；等后续做"叠加增量"模式。
+ * <p>其他模组物品（自定义属性管线）走叠加增量模式，保留它们自己的属性表。
  */
 @Mod.EventBusSubscriber(modid = KogasaCompatAddon.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class CompatAttributeHandler {

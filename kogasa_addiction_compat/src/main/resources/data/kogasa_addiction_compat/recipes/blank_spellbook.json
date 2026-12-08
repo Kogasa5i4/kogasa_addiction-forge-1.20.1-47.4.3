@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "irons_spellbooks"
+    }
+  ],
+  "ingredients": [
+    {
+      "type": "kogasa_addiction_compat:display_nbt",
+      "item": "irons_spellbooks:copper_spell_book"
+    },
+    {
+      "item": "kogasa_addiction:kogasa_ingot"
+    }
+  ],
+  "result": {
+    "item": "kogasa_addiction_compat:blank_spellbook"
+  }
+}

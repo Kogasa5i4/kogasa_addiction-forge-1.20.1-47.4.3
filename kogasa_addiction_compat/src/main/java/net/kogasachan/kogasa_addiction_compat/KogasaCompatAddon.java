@@ -15,9 +15,9 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
  *
  * <p>目前提供两层内容：
  * <ul>
- *   <li><b>兼容层</b>（{@code compat} 包）：配置总开关默认开启；开启后标签/标记过的非本模组
- *       工具武器也能吃成长、强化、封印等数值机制（属性通过 Forge 的
- *       {@code ItemAttributeModifierEvent} 接管，不覆盖其他模组物品）；</li>
+ *   <li><b>兼容层</b>（{@code compat} 包）：配置总开关默认关闭，关闭时只对本模组原生装备
+ *       （含空白装备）生效；开启后标签/标记过的非本模组工具武器也能吃成长、强化、封印等
+ *       数值机制（属性通过 Forge 的 {@code ItemAttributeModifierEvent} 接管）；</li>
  *   <li><b>彩虹内容</b>：彩虹矿石与彩虹水晶（后续扩展结合/熔岩转化功能）。</li>
  * </ul>
  */
@@ -35,6 +35,8 @@ public final class KogasaCompatAddon {
 
         // 把“兼容物品”接入主模组的统一装备判定（主模组侧只保留一个注册点，逻辑仍在 compat 包）
         KogasaEquipmentHelper.registerEquipmentPredicate(KogasaCompat::isCompatible);
+        KogasaEquipmentHelper.registerReinforcementMatcher(
+                net.kogasachan.kogasa_addiction_compat.compat.MagicMimicCompat::matchesStaffMaterial);
         if (net.minecraftforge.fml.ModList.get().isLoaded("slashblade")) {
             SlashBladeCompat.register();
         }
@@ -43,12 +45,15 @@ public final class KogasaCompatAddon {
             net.kogasachan.kogasa_addiction_compat.compat.tacz.TaczEventHandler.register();
         }
 
+        net.minecraftforge.common.crafting.CraftingHelper.register(
+                DisplayNbtIngredient.ID, DisplayNbtIngredient.SERIALIZER);
         CompatNetwork.register();
         // 接入主模组的 /kogasa config（路径前缀 compat:）
         net.kogasachan.kogasa_addiction.command.KogasaConfigCommands.registerExternalConfig(
                 "compat", CompatConfig.SPEC, CompatConfigEntries::values);
 
         CompatRegistry.register(modBus);
+        BlankEquipmentItems.register(modBus);
         context.registerConfig(ModConfig.Type.COMMON, CompatConfig.SPEC,
                 "kogasa_addiction_compat-common-" + CompatConfig.CONFIG_VERSION + ".toml");
 
@@ -61,6 +66,18 @@ public final class KogasaCompatAddon {
             event.accept(CompatRegistry.EQUIPMENT_BLUEPRINT.get());
         } else if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(CompatRegistry.RAINBOW_ORE_ITEM.get());
+        } else if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+            acceptBlank(event, BlankEquipmentItems.BLANK_GUN);
+            acceptBlank(event, BlankEquipmentItems.BLANK_SLASHBLADE);
+            acceptBlank(event, BlankEquipmentItems.BLANK_STAFF);
+            acceptBlank(event, BlankEquipmentItems.BLANK_SPELLBOOK);
+        }
+    }
+
+    private static void acceptBlank(BuildCreativeModeTabContentsEvent event,
+                                    net.minecraftforge.registries.RegistryObject<net.minecraft.world.item.Item> item) {
+        if (BlankEquipmentItems.present(item)) {
+            event.accept(item.get().getDefaultInstance());
         }
     }
 }

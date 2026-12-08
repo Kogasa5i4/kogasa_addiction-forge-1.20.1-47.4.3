@@ -1,0 +1,21 @@
+{
+  "name": "book.kogasa_addiction_compat.entry.blank_equipment.name",
+  "category": "kogasa_addiction:compat",
+  "icon": "kogasa_addiction_compat:rainbow_crystal",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kogasa_addiction_compat.entry.blank_equipment.page1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kogasa_addiction_compat.entry.blank_equipment.page2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kogasa_addiction_compat.entry.blank_equipment.page3"
+    }
+  ],
+  "flag": "kogasa_addiction:compat_entries"
+}

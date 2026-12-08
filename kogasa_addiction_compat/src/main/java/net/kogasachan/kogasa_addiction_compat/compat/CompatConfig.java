@@ -5,14 +5,14 @@ import net.minecraftforge.common.ForgeConfigSpec;
 import java.util.List;
 
 /**
- * 兼容附属配置。所有开关默认关闭/保守，避免影响未测试的整合包。
+ * 兼容附属配置。兼容总开关默认关闭；彩虹转化等既有功能保持保守默认值。
  */
 public final class CompatConfig {
 
     /**
      * 配置文件版本号：拼进文件名（kogasa_addiction_compat-common-<版本>.toml），目前 0
      */
-    public static final String CONFIG_VERSION = "0";
+    public static final String CONFIG_VERSION = "1";
 
     public static final ForgeConfigSpec SPEC;
 
@@ -119,8 +119,8 @@ public final class CompatConfig {
                 .comment(
                         "Master switch for the compatibility layer.",
                         "When disabled, Kogasa mechanics never apply to non-Kogasa items.",
-                        "兼容总开关。默认开启；关闭时本模组机制不会作用于任何非本模组物品。")
-                .define("enableCompatEquipment", true);
+                        "兼容总开关。默认关闭；关闭时本模组机制不会作用于任何非本模组物品。")
+                .define("enableCompatEquipment", false);
 
         GENERIC_EQUIPMENT = builder
                 .comment("""

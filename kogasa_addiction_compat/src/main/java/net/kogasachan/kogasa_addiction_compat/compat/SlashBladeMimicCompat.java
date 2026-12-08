@@ -1,6 +1,5 @@
 package net.kogasachan.kogasa_addiction_compat.compat;
 
-import net.kogasachan.kogasa_addiction_compat.compat.SlashBladeCompat;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 

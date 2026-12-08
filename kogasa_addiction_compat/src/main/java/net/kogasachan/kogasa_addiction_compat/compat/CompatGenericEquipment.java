@@ -41,6 +41,8 @@ public final class CompatGenericEquipment {
      */
     public static boolean isGeneric(ItemStack stack, Multimap<Attribute, AttributeModifier> original) {
         if (!KogasaCompat.isCompatOnly(stack)) return false;
+        // 空白装备可能只是木棍/书这类没有攻击属性的基础物品，仍按通用装备处理。
+        if (BlankEquipmentItems.isBlank(stack)) return true;
 
         if (hasAttackAttribute(original, Attributes.ATTACK_DAMAGE)
                 || hasAttackAttribute(original, Attributes.ATTACK_SPEED)) {

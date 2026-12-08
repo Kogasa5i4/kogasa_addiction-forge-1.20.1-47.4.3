@@ -1,17 +1,22 @@
 package net.kogasachan.kogasa_addiction_compat.compat;
 
+import net.kogasachan.kogasa_addiction.util.KogasaNumberFormatHelper;
 import net.kogasachan.kogasa_addiction_compat.KogasaCompatAddon;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.ItemAttributeModifierEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -31,6 +36,9 @@ public final class EquipmentMimicHandler {
     public static void onAttributeModifiers(ItemAttributeModifierEvent event) {
         ItemStack stack = event.getItemStack();
         if (!EquipmentMimicData.isMimic(stack)) return;
+        // 空白装备在 BlankEquipmentAttributes 中统一合并原生/蓝图/吸收属性，
+        // 不能在这里再追加一次目标属性，否则同属性会出现两行。
+        if (BlankEquipmentItems.isBlank(stack)) return;
         ItemStack target = EquipmentMimicData.getMimicStack(stack).copy();
         if (target.isEmpty() || target.getItem() == stack.getItem()) return;
 
@@ -69,15 +77,69 @@ public final class EquipmentMimicHandler {
         return COLLECTING.get();
     }
 
-    @SubscribeEvent
+    /**
+     * 为空白装备统一合并蓝图属性时使用：临时标记目标兼容，让 TACZ/拔刀剑等
+     * 动态属性适配器生效，同时避免兼容层再次叠加。
+     */
+    public static com.google.common.collect.Multimap<Attribute, AttributeModifier>
+    collectTargetModifiers(ItemStack target, EquipmentSlot slot) {
+        COLLECTING.set(true);
+        try {
+            KogasaCompat.markCompatible(target);
+            return target.getAttributeModifiers(slot);
+        } finally {
+            COLLECTING.remove();
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         if (!EquipmentMimicData.isMimic(stack)) return;
         ItemStack target = EquipmentMimicData.getMimicStack(stack);
         if (target.isEmpty()) return;
-        event.getToolTip().add(net.minecraft.network.chat.Component.translatable(
+
+        double damage = displayAttackDamage(stack);
+        String damageName = Component.translatable("attribute.name.generic.attack_damage").getString();
+        String headerName = Component.translatable("item.modifiers.mainhand").getString();
+        int start = -1;
+        for (int i = 0; i < event.getToolTip().size(); i++) {
+            if (event.getToolTip().get(i).getString().trim().equals(headerName)) {
+                start = i;
+                break;
+            }
+        }
+        int begin = start < 0 ? 0 : start + 1;
+        for (int i = begin; i < event.getToolTip().size(); i++) {
+            String line = event.getToolTip().get(i).getString();
+            if (start >= 0 && line.isBlank()) break;
+            if (!line.contains(damageName)) continue;
+            event.getToolTip().set(i, CommonComponents.space().append(
+                    Component.translatable("attribute.modifier.equals.0",
+                                    KogasaNumberFormatHelper.formatTrimmed(damage, 1),
+                                    Component.translatable("attribute.name.generic.attack_damage"))
+                            .withStyle(ChatFormatting.DARK_GREEN)));
+            break;
+        }
+
+        event.getToolTip().add(Component.translatable(
                         "tooltip.kogasa_addiction_compat.mimic",
                         target.getHoverName())
-                .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
+    }
+
+    private static double displayAttackDamage(ItemStack stack) {
+        double addition = 0.0D;
+        double multiplyBase = 0.0D;
+        double multiplyTotal = 0.0D;
+        for (AttributeModifier modifier : stack.getAttributeModifiers(EquipmentSlot.MAINHAND)
+                .get(Attributes.ATTACK_DAMAGE)) {
+            switch (modifier.getOperation()) {
+                case ADDITION -> addition += modifier.getAmount();
+                case MULTIPLY_BASE -> multiplyBase += modifier.getAmount();
+                case MULTIPLY_TOTAL -> multiplyTotal += modifier.getAmount();
+            }
+        }
+        return (1.0D + addition) * (1.0D + multiplyBase) * (1.0D + multiplyTotal);
     }
 }

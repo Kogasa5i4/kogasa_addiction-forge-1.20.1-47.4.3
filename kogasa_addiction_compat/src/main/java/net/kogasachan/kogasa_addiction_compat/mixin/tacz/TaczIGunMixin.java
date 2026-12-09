@@ -15,6 +15,10 @@ import javax.annotation.Nullable;
 @Mixin(IGun.class)
 public interface TaczIGunMixin {
 
+    /**
+     * @author Kogasa
+     * @reason 让保留 Kogasa ID 的模仿装备也能被 TACZ 当作枪械处理。
+     */
     @Nullable
     @Overwrite(remap = false)
     static IGun getIGunOrNull(ItemStack stack) {
@@ -30,21 +34,30 @@ public interface TaczIGunMixin {
         return item instanceof IGun gun ? gun : null;
     }
 
-    /** @deprecated 兼容 TACZ 的旧命名；用 IGun 查询判断模仿枪械。 */
+    /** @deprecated 兼容 TACZ 的旧命名；用 IGun 查询判断模仿枪械。
+     * @author Kogasa
+     * @reason 让保留 Kogasa ID 的模仿装备也能被 TACZ 当作枪械处理。
+     */
     @Deprecated
     @Overwrite(remap = false)
     static boolean mainhandHoldGun(LivingEntity entity) {
         return getIGunOrNull(entity.getMainHandItem()) != null;
     }
 
-    /** @deprecated 兼容 TACZ 的旧命名；用 IGun 查询判断模仿枪械。 */
+    /** @deprecated 兼容 TACZ 的旧命名；用 IGun 查询判断模仿枪械。
+     * @author Kogasa
+     * @reason 让保留 Kogasa ID 的模仿装备也能被 TACZ 当作枪械处理。
+     */
     @Deprecated
     @Overwrite(remap = false)
     static boolean mainHandHoldGun(LivingEntity entity) {
         return getIGunOrNull(entity.getMainHandItem()) != null;
     }
 
-    /** 模仿枪械的射击模式由目标枪械实现读取。 */
+    /** 模仿枪械的射击模式由目标枪械实现读取。
+     * @author Kogasa
+     * @reason 让保留 Kogasa ID 的模仿装备也能被 TACZ 当作枪械处理。
+     */
     @Deprecated
     @Overwrite(remap = false)
     static FireMode getMainhandFireMode(LivingEntity entity) {
@@ -53,7 +66,10 @@ public interface TaczIGunMixin {
         return gun == null ? FireMode.UNKNOWN : gun.getFireMode(stack);
     }
 
-    /** 兼容 TACZ 的旧命名。 */
+    /** 兼容 TACZ 的旧命名。
+     * @author Kogasa
+     * @reason 让保留 Kogasa ID 的模仿装备也能被 TACZ 当作枪械处理。
+     */
     @Deprecated
     @Overwrite(remap = false)
     static FireMode getMainHandFireMode(LivingEntity entity) {

@@ -18,7 +18,8 @@
     "ServerLevelEntityFreezeMixin"
   ],
   "client": [
-    "ClientDestroyProgressMixin"
+    "ClientDestroyProgressMixin",
+    "ClientLevelEntityFreezeMixin"
   ],
   "minVersion": "0.8"
 }

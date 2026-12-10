@@ -13,6 +13,7 @@ import net.kogasachan.kogasa_addiction.network.HisouSyncPacket;
 import net.kogasachan.kogasa_addiction.network.PacketHandler;
 import net.kogasachan.kogasa_addiction.util.KogasaAdvancementHelper;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -60,6 +61,10 @@ public final class KogasaHisouHandler {
     private static final String COOLDOWN_UNTIL = "KogasaHisouCooldownUntil";
     private static final String LAST_SYNC = "KogasaHisouLastSync";
     private static final String SYNC_VISIBLE = "KogasaHisouSyncVisible";
+    private static final String LAST_ACTIVATION_HINT = "KogasaHisouLastActivationHint";
+
+    /** 按住右键时原版每 4 tick 就会再触发一次 RightClickItem，提示按这个间隔节流 */
+    private static final long HINT_INTERVAL = 20L;
 
     private static final UUID SET_ARMOR = UUID.fromString("a1b2c3d4-1111-4a2b-8c3d-5e6f708192a3");
     private static final UUID SET_TOUGHNESS = UUID.fromString("a1b2c3d4-2222-4a2b-8c3d-5e6f708192a3");
@@ -324,15 +329,25 @@ public final class KogasaHisouHandler {
         long now = player.level().getGameTime();
         int temperament = getTemperament(player);
         int max = Config.HISOU_TEMPERAMENT_MAX.get();
+
+        // 已经在绯想天中：静默吞掉后续右键。
+        // 绯想天发动后气质会被清零，若不在这里拦截，按住右键会每 4 tick 再进来一次，
+        // 于是不断提示"需要满气质 0/100"。
+        if (player.getPersistentData().getLong(AWAKENING_UNTIL) > now) {
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            event.setCanceled(true);
+            return;
+        }
+
         if (temperament < max) {
-            message(player, "message.kogasa_addiction.hisou.awakening_charge",
+            hint(player, now, "message.kogasa_addiction.hisou.awakening_charge",
                     temperament, max);
             return;
         }
         long cooldownUntil = player.getPersistentData().getLong(COOLDOWN_UNTIL);
         if (now < cooldownUntil) {
             long seconds = Math.max(1L, (cooldownUntil - now + 19L) / 20L);
-            message(player, "message.kogasa_addiction.hisou.awakening_cooldown", seconds);
+            hint(player, now, "message.kogasa_addiction.hisou.awakening_cooldown", seconds);
             return;
         }
 
@@ -464,5 +479,17 @@ public final class KogasaHisouHandler {
 
     private static void message(ServerPlayer player, String key, Object... args) {
         player.displayClientMessage(Component.translatable(key, args), true);
+    }
+
+    /**
+     * 带节流的发动提示：按住右键时 RightClickItem 会反复触发，同一提示每秒最多显示一次。
+     */
+    private static void hint(ServerPlayer player, long now, String key, Object... args) {
+        CompoundTag data = player.getPersistentData();
+        if (now - data.getLong(LAST_ACTIVATION_HINT) < HINT_INTERVAL) {
+            return;
+        }
+        data.putLong(LAST_ACTIVATION_HINT, now);
+        message(player, key, args);
     }
 }

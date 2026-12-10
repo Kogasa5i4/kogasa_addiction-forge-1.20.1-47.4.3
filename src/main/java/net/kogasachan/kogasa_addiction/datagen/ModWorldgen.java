@@ -54,7 +54,10 @@ public final class ModWorldgen {
             new Def("wall", "minecraft:lush_caves", -30, false, 32, 8, 789156432),
             // 平原；1.20.1 原版没有 #minecraft:is_plains，用 Forge 的 #forge:is_plains
             new Def("tengu_sword", "#forge:is_plains", -9, true, 80, 20, 140721508),
-            new Def("golem", "#forge:is_plains", 0, true, 32, 8, 64327891)
+            // 单模板池元素默认 groundLevelDelta = 1（JigsawPlacement 会减去它），
+            // 投影到地表的结构因此默认比地表低一格。golem 的 y=0 是可用的红石底座，
+            // 必须坐在地面上，所以 startHeight 加 1 抵消。
+            new Def("golem", "#forge:is_plains", 1, true, 32, 8, 64327891)
     );
 
     private ModWorldgen() {

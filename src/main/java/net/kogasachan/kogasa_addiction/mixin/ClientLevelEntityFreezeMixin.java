@@ -38,6 +38,9 @@ public class ClientLevelEntityFreezeMixin {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || entity.level() != player.level()) return;
 
+        // 载具的 tickNonPassenger 会顺带 tick 乘客；冻结玩家的载具会连带把玩家自己冻住
+        if (entity.hasIndirectPassenger(player)) return;
+
         double radius = ClientConfigCache.get(Config.SAKUYA_TIMESTOP_RADIUS);
         if (entity.distanceToSqr(player) > radius * radius) return;
 

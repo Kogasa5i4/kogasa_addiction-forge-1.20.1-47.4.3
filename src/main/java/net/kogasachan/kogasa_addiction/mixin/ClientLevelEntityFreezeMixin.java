@@ -1,8 +1,6 @@
 package net.kogasachan.kogasa_addiction.mixin;
 
-import net.kogasachan.kogasa_addiction.Config;
 import net.kogasachan.kogasa_addiction.client.ClientTimestopState;
-import net.kogasachan.kogasa_addiction.event.client.ClientConfigCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -24,25 +22,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * <p>在 {@code ClientLevel#tickNonPassenger} 头部取消客户端 tick，并把插值起点
  * （{@code xo/yo/zo}）对齐到当前位置，渲染就会完全静止。
  *
- * <p>判定沿用服务端同一套语义：本地玩家的时停生效中、非玩家实体、距离在配置半径内。
- * 只负责本地玩家的时停（其他玩家发动时停时客户端没有对应状态，视觉上仍会抖动）。
+ * <p>判定使用 {@link ClientTimestopState#shouldFreeze(Entity)}：服务端会把**所有**时停会话
+ * （维度 + 拥有者坐标 + 半径）同步下来，因此别人发动时停时本地视觉也会一起冻结。
  */
 @Mixin(ClientLevel.class)
 public class ClientLevelEntityFreezeMixin {
 
     @Inject(method = "tickNonPassenger", at = @At("HEAD"), cancellable = true)
     private void kogasa$freezeTimestoppedEntity(Entity entity, CallbackInfo ci) {
-        if (!ClientTimestopState.isFrozen()) return;
         if (entity instanceof Player) return;
+        if (!ClientTimestopState.shouldFreeze(entity)) return;
 
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || entity.level() != player.level()) return;
+        if (player == null) return;
 
         // 载具的 tickNonPassenger 会顺带 tick 乘客；冻结玩家的载具会连带把玩家自己冻住
         if (entity.hasIndirectPassenger(player)) return;
-
-        double radius = ClientConfigCache.get(Config.SAKUYA_TIMESTOP_RADIUS);
-        if (entity.distanceToSqr(player) > radius * radius) return;
 
         entity.setDeltaMovement(Vec3.ZERO);
         entity.xo = entity.getX();

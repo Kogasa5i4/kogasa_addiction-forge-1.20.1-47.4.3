@@ -73,6 +73,21 @@ public class TimestopHandler {
     private static final String FROZEN_TAG = "KogasaTimeStopFrozen";
 
     /**
+     * 上次广播给客户端的会话快照（用于判断坐标/数量是否变化）
+     */
+    private static List<TimestopStatePacket.Session> lastSessions = List.of();
+
+    /**
+     * 上次广播的服务器 tick（即使坐标没变也按心跳重发，避免丢包后客户端一直不冻结）
+     */
+    private static long lastBroadcastTick = Long.MIN_VALUE / 2;
+
+    /**
+     * 坐标不变时的重发间隔（tick）
+     */
+    private static final int HEARTBEAT_TICKS = 20;
+
+    /**
      * 玩家持久数据：下一次允许发动时停的世界时间（gameTime，0 表示从未用过）
      */
     private static final String TAG_TIMESTOP_READY_AT = "KogasaTimestopReadyAt";
@@ -155,7 +170,7 @@ public class TimestopHandler {
         int cooldownSeconds = Config.SAKUYA_TIMESTOP_COOLDOWN_SECONDS.get();
         data.putLong(TAG_TIMESTOP_READY_AT, endTime + cooldownSeconds * 20L);
 
-        broadcastState();
+        broadcastState(player.getServer(), snapshotSessions(player.getServer()));
 
         // 播放音效与提示
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
@@ -180,7 +195,6 @@ public class TimestopHandler {
         activeRadiusSquared = Math.pow(Config.SAKUYA_TIMESTOP_RADIUS.get(), 2);
         ACTIVE_OWNERS.clear();
 
-        boolean changed = false;
         Iterator<Map.Entry<UUID, Long>> it = SESSIONS.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<UUID, Long> entry = it.next();
@@ -189,14 +203,12 @@ public class TimestopHandler {
             // 拥有者掉线：直接结束这个会话
             if (owner == null) {
                 it.remove();
-                changed = true;
                 continue;
             }
 
             // 到时间了：结束并提示
             if (owner.level().getGameTime() >= entry.getValue()) {
                 it.remove();
-                changed = true;
                 owner.displayClientMessage(Component.translatable(
                         "message.kogasa_addiction.timestop.end").withStyle(ChatFormatting.GRAY), true);
                 continue;
@@ -205,10 +217,12 @@ public class TimestopHandler {
             ACTIVE_OWNERS.add(owner);
         }
 
-        if (changed) {
-            broadcastState();
+        // 会话列表/拥有者坐标有变化就重发；没变化时也按心跳重发（防止丢包后客户端不冻结）
+        List<TimestopStatePacket.Session> sessions = snapshotSessions(server);
+        long tick = server.getTickCount();
+        if (sessionsDiffer(sessions, lastSessions) || tick - lastBroadcastTick >= HEARTBEAT_TICKS) {
+            broadcastState(server, sessions);
         }
-
         // 所有会话都结束了 → 清理残留在实体上的冻结标记与重力状态
         if (SESSIONS.isEmpty()) {
             ACTIVE_OWNERS.clear();
@@ -236,22 +250,79 @@ public class TimestopHandler {
     }
 
     /**
-     * 逐玩家下发"你自己的时停是否在生效"，而不是全服一个布尔量，
-     * 这样多人服里别人发动时停不会让本地 tooltip 显示"不可用"。
+     * 构造当前所有会话的快照：维度 + 拥有者坐标 + 半径平方。
+     * 拥有者可能正在移动，所以每个 tick 都要重新取坐标。
      */
-    private static void broadcastState() {
-        MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server == null) return;
+    private static List<TimestopStatePacket.Session> snapshotSessions(MinecraftServer server) {
+        if (server == null || SESSIONS.isEmpty()) {
+            return List.of();
+        }
+        double radiusSq = Math.pow(Config.SAKUYA_TIMESTOP_RADIUS.get(), 2);
+        List<TimestopStatePacket.Session> sessions = new ArrayList<>(SESSIONS.size());
+        // 按玩家列表顺序取，保证每次快照顺序稳定（否则无法做增量比较）
+        for (ServerPlayer owner : server.getPlayerList().getPlayers()) {
+            if (!SESSIONS.containsKey(owner.getUUID())) {
+                continue;
+            }
+            sessions.add(new TimestopStatePacket.Session(
+                    owner.level().dimension().location(),
+                    owner.getX(), owner.getY(), owner.getZ(), radiusSq));
+        }
+        return sessions;
+    }
 
+    /**
+     * 会话快照是否有实质变化：数量/维度/半径变化，或坐标移动超过 0.25 格。
+     */
+    private static boolean sessionsDiffer(List<TimestopStatePacket.Session> a,
+                                          List<TimestopStatePacket.Session> b) {
+        if (a.size() != b.size()) {
+            return true;
+        }
+        for (int i = 0; i < a.size(); i++) {
+            TimestopStatePacket.Session left = a.get(i);
+            TimestopStatePacket.Session right = b.get(i);
+            if (!left.dimension().equals(right.dimension())) {
+                return true;
+            }
+            if (left.radiusSq() != right.radiusSq()) {
+                return true;
+            }
+            double dx = left.x() - right.x();
+            double dy = left.y() - right.y();
+            double dz = left.z() - right.z();
+            if (dx * dx + dy * dy + dz * dz > 0.0625D) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 逐玩家下发：自己的时停状态（供 tooltip）＋全部会话快照（供客户端视觉冻结）。
+     */
+    private static void broadcastState(MinecraftServer server,
+                                       List<TimestopStatePacket.Session> sessions) {
+        if (server == null) {
+            return;
+        }
+        lastSessions = List.copyOf(sessions);
+        lastBroadcastTick = server.getTickCount();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            sendStateTo(player);
+            sendStateTo(player, sessions);
         }
     }
 
     private static void sendStateTo(ServerPlayer player) {
+        MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        sendStateTo(player, snapshotSessions(server));
+    }
+
+    private static void sendStateTo(ServerPlayer player,
+                                    List<TimestopStatePacket.Session> sessions) {
         PacketHandler.INSTANCE.send(
                 PacketDistributor.PLAYER.with(() -> player),
-                new TimestopStatePacket(isTimestopActiveFor(player.getUUID())));
+                new TimestopStatePacket(isTimestopActiveFor(player.getUUID()), sessions));
     }
 
     // ==================== 崩溃 / 关服残留清理 ====================
@@ -283,6 +354,8 @@ public class TimestopHandler {
         SESSIONS.clear();
         ACTIVE_OWNERS.clear();
         activeRadiusSquared = 0.0D;
+        lastSessions = List.of();
+        lastBroadcastTick = Long.MIN_VALUE / 2;
 
         if (hadSessions) {
             clearFrozenMarks(event.getServer());

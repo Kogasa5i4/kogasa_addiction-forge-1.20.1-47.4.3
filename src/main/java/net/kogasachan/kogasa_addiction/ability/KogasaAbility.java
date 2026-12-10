@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * 六种角色能力。
+ * 八种角色能力。
  *
  * <p>名称与描述走本地化键：{@code ability.kogasa_addiction.<id>}（名称）、
  * {@code ability.kogasa_addiction.<id>.desc}（描述）；
@@ -20,8 +20,8 @@ public enum KogasaAbility {
     KOGASA("kogasa"),
     TENSHI("tenshi"),
     SAKUYA("sakuya"),
-      REIMU("reimu"),
-      MARISA("marisa");
+    REIMU("reimu"),
+    MARISA("marisa");
 
     private final String id;
 

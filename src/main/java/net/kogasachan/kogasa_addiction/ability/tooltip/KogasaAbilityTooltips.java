@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * 能力 tooltip 渲染器的注册表与分发入口。
  *
- * <p>tooltip 里的 6 段"能力专属描述"原先是在 KogasaTooltipHandler 里逐个 if 判断的；
+ * <p>tooltip 里的各段"能力专属描述"原先是在 KogasaTooltipHandler 里逐个 if 判断的；
  * 注册化后新增能力只需：
  * <ol>
  *   <li>实现 {@link KogasaAbilityTooltip}；</li>
@@ -28,6 +28,8 @@ public final class KogasaAbilityTooltips {
         RENDERERS.put(KogasaAbility.KOGASA, new KogasaUmbrellaAbilityTooltip());
         RENDERERS.put(KogasaAbility.SAKUYA, new SakuyaAbilityTooltip());
         RENDERERS.put(KogasaAbility.TENSHI, new TenshiAbilityTooltip());
+        RENDERERS.put(KogasaAbility.REIMU, new ReimuAbilityTooltip());
+        RENDERERS.put(KogasaAbility.MARISA, new MarisaAbilityTooltip());
     }
 
     private KogasaAbilityTooltips() {

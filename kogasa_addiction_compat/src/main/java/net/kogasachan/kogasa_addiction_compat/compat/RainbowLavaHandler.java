@@ -27,16 +27,27 @@ public final class RainbowLavaHandler {
     private static final String NEXT_TRY_KEY = "KogasaLavaTry";
     private static final int RETRY_TICKS = 10;
 
+    /** 常见能力锭的抽取权重。 */
+    private static final double COMMON_WEIGHT = 1.0D;
+
+    /** 灵梦 / 魔理沙能力锭的抽取权重：仅为常见能力锭的 1/10。 */
+    private static final double RARE_WEIGHT = 0.1D;
+
     /**
-     * 可转化的能力锭（与主模组一致的六种）
+     * 可转化的能力锭与权重（与主模组的八种能力一致）。
+     *
+     * <p>六种常见能力锭等权；灵梦锭、魔理沙锭刻意只有常见权重的 10%，
+     * 与物品 tooltip「结构宝箱极低概率出现（约为常见能力锭的 1/10）」的设定保持一致。
      */
-    private static final List<RegistryObject<Item>> ABILITY_INGOTS = List.of(
-            ModItems.KOGASA_INGOT,
-            ModItems.AYA_INGOT,
-            ModItems.CIRNO_INGOT,
-            ModItems.KOISHI_INGOT,
-            ModItems.TENSHI_INGOT,
-            ModItems.SAKUYA_INGOT
+    private static final List<IngotEntry> ABILITY_INGOTS = List.of(
+            new IngotEntry(ModItems.KOGASA_INGOT, COMMON_WEIGHT),
+            new IngotEntry(ModItems.AYA_INGOT, COMMON_WEIGHT),
+            new IngotEntry(ModItems.CIRNO_INGOT, COMMON_WEIGHT),
+            new IngotEntry(ModItems.KOISHI_INGOT, COMMON_WEIGHT),
+            new IngotEntry(ModItems.TENSHI_INGOT, COMMON_WEIGHT),
+            new IngotEntry(ModItems.SAKUYA_INGOT, COMMON_WEIGHT),
+            new IngotEntry(ModItems.REIMU_INGOT, RARE_WEIGHT),
+            new IngotEntry(ModItems.MARISA_INGOT, RARE_WEIGHT)
     );
 
     private RainbowLavaHandler() {
@@ -106,6 +117,24 @@ public final class RainbowLavaHandler {
     }
 
     private static Item randomAbilityIngot(RandomSource random) {
-        return ABILITY_INGOTS.get(random.nextInt(ABILITY_INGOTS.size())).get();
+        double total = 0.0D;
+        for (IngotEntry entry : ABILITY_INGOTS) {
+            total += entry.weight();
+        }
+        double roll = random.nextDouble() * total;
+        for (IngotEntry entry : ABILITY_INGOTS) {
+            roll -= entry.weight();
+            if (roll < 0.0D) {
+                return entry.ingot().get();
+            }
+        }
+        // 浮点误差兜底：返回最后一个条目
+        return ABILITY_INGOTS.get(ABILITY_INGOTS.size() - 1).ingot().get();
+    }
+
+    /**
+     * 权重表条目。
+     */
+    private record IngotEntry(RegistryObject<Item> ingot, double weight) {
     }
 }

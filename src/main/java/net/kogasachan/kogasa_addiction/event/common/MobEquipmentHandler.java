@@ -12,6 +12,8 @@ import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
@@ -50,8 +52,10 @@ public final class MobEquipmentHandler {
 
         ItemStack equipment;
         if (random.nextFloat() < Config.MOB_EQUIPMENT_SEALED_CHANCE.get()) {
-            // 封印装备：全池随机（武器/工具/护甲/弓弩/飞刀都可能）
-            equipment = KogasaLockedEquipmentFunction.createLockedEquipment(random);
+            // 封印装备：全池随机（武器/工具/护甲/飞刀都可能）；
+            // 远程武器按怪物类型限制：弩只给掠夺者，弓只给骷髅。
+            equipment = KogasaLockedEquipmentFunction.createLockedEquipment(
+                    random, item -> isAllowedEquipment(mob, item));
         } else {
             Item item;
             if (mob instanceof Zombie) {
@@ -79,5 +83,19 @@ public final class MobEquipmentHandler {
         EquipmentSlot slot = LivingEntity.getEquipmentSlotForItem(equipment);
         mob.setItemSlot(slot, equipment);
         mob.setDropChance(slot, Config.MOB_EQUIPMENT_DROP_CHANCE.get().floatValue());
+    }
+
+    /**
+     * 远程武器的归属限制：弩只能出现在掠夺者手里，弓只能出现在骷髅手里；
+     * 近战武器、工具、护甲、飞刀不限制。
+     */
+    private static boolean isAllowedEquipment(Mob mob, Item item) {
+        if (item instanceof CrossbowItem) {
+            return mob instanceof Pillager;
+        }
+        if (item instanceof BowItem) {
+            return mob instanceof Skeleton;
+        }
+        return true;
     }
 }

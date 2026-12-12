@@ -22,6 +22,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * 战利品函数 {@code kogasa_addiction:locked_equipment}：
@@ -81,7 +82,25 @@ public class KogasaLockedEquipmentFunction implements LootItemFunction {
      * 供战利品函数与怪物装备（{@code MobEquipmentHandler}）共用。
      */
     public static ItemStack createLockedEquipment(RandomSource random) {
-        Item item = EQUIPMENT_POOL[random.nextInt(EQUIPMENT_POOL.length)].get();
+        return createLockedEquipment(random, item -> true);
+    }
+
+    /**
+     * 生成一件封印装备，只允许 {@code allowed} 通过的物品（拒绝采样，保持池内等概率）。
+     * 池中没有合法项时返回空栈。
+     */
+    public static ItemStack createLockedEquipment(RandomSource random, Predicate<Item> allowed) {
+        Item item = null;
+        for (int attempt = 0; attempt < EQUIPMENT_POOL.length; attempt++) {
+            Item candidate = EQUIPMENT_POOL[random.nextInt(EQUIPMENT_POOL.length)].get();
+            if (allowed.test(candidate)) {
+                item = candidate;
+                break;
+            }
+        }
+        if (item == null) {
+            return ItemStack.EMPTY;
+        }
         ItemStack result = new ItemStack(item);
 
         KogasaAbility ability =

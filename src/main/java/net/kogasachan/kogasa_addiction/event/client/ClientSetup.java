@@ -14,6 +14,8 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
@@ -36,6 +38,14 @@ public class ClientSetup {
             // 手册数值动态化：$(kogasa_cfg:xxx) 函数（Patchouli 缺失时自动跳过）
             KogasaManualConfigFunctions.register();
         });
+    }
+
+    @SubscribeEvent
+    public static void onRegisterGuiOverlays(RegisterGuiOverlaysEvent event) {
+        // 独立图层：不依赖原版经验条，避免被替换 HUD 的模组（如 AsteorBar）连带取消。
+        event.registerAbove(VanillaGuiOverlay.EXPERIENCE_BAR.id(), "hisou_bar",
+                (gui, graphics, partialTick, screenWidth, screenHeight) ->
+                        HisouHudHandler.render(graphics, screenWidth, screenHeight));
     }
 
     @SubscribeEvent

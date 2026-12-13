@@ -1,25 +1,21 @@
 package net.kogasachan.kogasa_addiction.event.client;
 
 import net.kogasachan.kogasa_addiction.Config;
-import net.kogasachan.kogasa_addiction.KogasaAddiction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 /**
  * 绯想天衣气质 HUD。
  *
  * <p>固定显示为独立横条，默认位于左下角；坐标/尺寸/文字均可配置。
  * {@code hudX} 是距离屏幕左边的像素，{@code hudY} 是横条底边距离屏幕底部的像素。
+ *
+ * <p>渲染挂在自定义 GUI overlay 上（见 {@link ClientSetup}），而不是
+ * {@code RenderGuiOverlayEvent.Post} 的某个原版图层——否则像 AsteorBar 这类
+ * 取消原版经验条/生命条的模组会把我们的 HUD 一起吞掉。
  */
-@Mod.EventBusSubscriber(modid = KogasaAddiction.MODID,
-        bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class HisouHudHandler {
 
     private static final int BACKGROUND = 0xCC160B0B;
@@ -34,18 +30,13 @@ public final class HisouHudHandler {
     private HisouHudHandler() {
     }
 
-    @SubscribeEvent
-    public static void onRenderOverlay(RenderGuiOverlayEvent.Post event) {
-        if (!event.getOverlay().id().equals(VanillaGuiOverlay.EXPERIENCE_BAR.id())) return;
+    public static void render(GuiGraphics graphics, int screenWidth, int screenHeight) {
         if (!HisouClientData.visible) return;
 
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.options.hideGui) return;
 
-        GuiGraphics graphics = event.getGuiGraphics();
         Font font = minecraft.font;
-        int screenWidth = event.getWindow().getGuiScaledWidth();
-        int screenHeight = event.getWindow().getGuiScaledHeight();
 
         int barWidth = Math.max(1, Math.min(Config.HISOU_HUD_WIDTH.get(), screenWidth));
         int barHeight = Math.max(1, Math.min(Config.HISOU_HUD_HEIGHT.get(), screenHeight));

@@ -6,7 +6,6 @@ import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.item.ModernKineticGunItem;
 import net.kogasachan.kogasa_addiction.item.IKogasaEquipment;
 import net.kogasachan.kogasa_addiction_compat.compat.BlankEquipmentAttributes;
-import net.kogasachan.kogasa_addiction_compat.compat.EquipmentMimicData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -68,8 +67,6 @@ public class BlankGunItem extends ModernKineticGunItem implements IKogasaEquipme
 
     private static void ensureGlockData(ItemStack stack) {
         if (stack.isEmpty()) return;
-        // 模仿装备必须保留蓝图目标枪械的 GunId/弹种/数据，不能再被默认格洛克覆盖。
-        if (EquipmentMimicData.isMimic(stack)) return;
         IGun gun = IGun.getIGunOrNull(stack);
         if (gun == null) return;
         if (!GLOCK_17.equals(gun.getGunId(stack))) {

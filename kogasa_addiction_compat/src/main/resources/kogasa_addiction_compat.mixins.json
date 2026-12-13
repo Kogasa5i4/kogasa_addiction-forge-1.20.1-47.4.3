@@ -16,14 +16,9 @@
     "bosstweaks.YhEntityInvulMixin",
     "bosstweaks.YhYoukaiSetHealthMixin",
     "tacz.AttachmentDataUtilsMixin",
-    "tacz.EntityKineticBulletMixin",
-    "tacz.TaczIGunMixin"
+    "tacz.EntityKineticBulletMixin"
   ],
   "client": [
-    "AbstractContainerScreenMixin",
-    "ArmorLayerMixin",
-    "CreativeModeInventoryScreenMixin",
-    "ItemRendererMixin",
     "tacz.ClientGunTooltipMixin"
   ],
   "injectors": {

@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/** 空白蓝图保存目标装备 ID；主模组装备与带 ID 的蓝图在铁砧中合成后进入模仿状态。 */
+/** 空白蓝图保存目标装备；本模组装备与带目标的蓝图在铁砧中合成后直接产出目标物品。 */
 public class EquipmentBlueprintItem extends Item {
 
     public EquipmentBlueprintItem(Properties properties) {

@@ -1,7 +1,7 @@
-{
+﻿{
   "name": "book.kogasa_addiction_compat.entry.blank_equipment.name",
   "category": "kogasa_addiction:compat",
-  "icon": "kogasa_addiction_compat:rainbow_crystal",
+  "icon": "kogasa_addiction_compat:equipment_blueprint",
   "sortnum": 5,
   "pages": [
     {

@@ -2,7 +2,6 @@ package net.kogasachan.kogasa_addiction_compat;
 
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentHelper;
 import net.kogasachan.kogasa_addiction_compat.compat.*;
-import net.kogasachan.kogasa_addiction_compat.network.CompatNetwork;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -16,9 +15,9 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
  * <p>目前提供两层内容：
  * <ul>
  *   <li><b>兼容层</b>（{@code compat} 包）：配置总开关默认关闭，关闭时只对本模组原生装备
- *       （含空白装备）生效；开启后标签/标记过的非本模组工具武器也能吃成长、强化、封印等
- *       数值机制（属性通过 Forge 的 {@code ItemAttributeModifierEvent} 接管）；</li>
- *   <li><b>彩虹内容</b>：彩虹矿石与彩虹水晶（后续扩展结合/熔岩转化功能）。</li>
+ *       （含空白装备）与蓝图模仿产物生效；开启后标签/额外判定过的非本模组工具武器也能吃
+ *       成长、强化、封印等数值机制（属性通过 Forge 的 {@code ItemAttributeModifierEvent} 接管）；</li>
+ *   <li><b>彩虹内容</b>：彩虹矿石/水晶的熔岩转化等既有功能。</li>
  * </ul>
  */
 @Mod(KogasaCompatAddon.MODID)
@@ -47,7 +46,6 @@ public final class KogasaCompatAddon {
 
         net.minecraftforge.common.crafting.CraftingHelper.register(
                 DisplayNbtIngredient.ID, DisplayNbtIngredient.SERIALIZER);
-        CompatNetwork.register();
         // 接入主模组的 /kogasa config（路径前缀 compat:）
         net.kogasachan.kogasa_addiction.command.KogasaConfigCommands.registerExternalConfig(
                 "compat", CompatConfig.SPEC, CompatConfigEntries::values);

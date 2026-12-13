@@ -39,8 +39,6 @@ public final class TaczCompat {
         KogasaEquipmentHelper.registerRangedDrawProvider(TaczCompat::rangedDrawTicks);
         net.kogasachan.kogasa_addiction.util.KogasaDisplayHelper
                 .registerDisplayNameResolver(TaczCompat::displayName);
-        net.kogasachan.kogasa_addiction_compat.compat.KogasaCompat
-                .registerCombinablePredicate(TaczCompat::isGun);
     }
 
     public static boolean isGun(ItemStack stack) {

@@ -6,7 +6,6 @@ import mods.flammpfeil.slashblade.init.SBItems;
 import mods.flammpfeil.slashblade.item.ItemSlashBlade;
 import net.kogasachan.kogasa_addiction.item.IKogasaEquipment;
 import net.kogasachan.kogasa_addiction_compat.compat.BlankEquipmentAttributes;
-import net.kogasachan.kogasa_addiction_compat.compat.EquipmentMimicData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -56,7 +55,6 @@ public class BlankSlashbladeItem extends ItemSlashBlade implements IKogasaEquipm
 
     private static void ensureNamelessState(ItemStack stack) {
         if (stack.isEmpty() || SBItems.slashblade == null) return;
-        if (EquipmentMimicData.isMimic(stack)) return;
         ItemStack template = new ItemStack(SBItems.slashblade);
         template.getCapability(ItemSlashBlade.BLADESTATE).ifPresent(source -> {
             CompoundTag serialized = source.serializeNBT();

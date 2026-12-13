@@ -49,7 +49,7 @@ public final class CompatAttributeHandler {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onAttributeModifiers(ItemAttributeModifierEvent event) {
-        if (COMPUTING.get() || EquipmentMimicHandler.isCollecting()) {
+        if (COMPUTING.get()) {
             return;
         }
 

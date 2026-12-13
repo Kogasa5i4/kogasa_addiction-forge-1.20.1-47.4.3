@@ -60,24 +60,6 @@ public final class BlankEquipmentAttributes {
             }
         }
 
-        // 蓝图目标的属性在这里与原生/吸收合并，避免 mimic handler 再追加一遍。
-        ItemStack target = EquipmentMimicData.getMimicStack(stack).copy();
-        if (!target.isEmpty() && target.getItem() != item) {
-            Multimap<Attribute, AttributeModifier> targetModifiers =
-                    EquipmentMimicHandler.collectTargetModifiers(target, slot);
-            // 和普通模仿装备一致：目标带攻速时替换原生攻速，而不是叠加两把剑的攻速。
-            if (!targetModifiers.get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED).isEmpty()) {
-                merged.remove(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED);
-            }
-            for (var entry : targetModifiers.entries()) {
-                Attribute attribute = entry.getKey();
-                AttributeModifier modifier = entry.getValue();
-                List<AttributeModifier> existing = merged.computeIfAbsent(
-                        attribute, key -> new ArrayList<>());
-                adjustSameOperation(existing, modifier, modifier.getAmount());
-            }
-        }
-
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
         merged.forEach((attribute, modifiers) -> modifiers.forEach(m -> builder.put(attribute, m)));
         return builder.build();

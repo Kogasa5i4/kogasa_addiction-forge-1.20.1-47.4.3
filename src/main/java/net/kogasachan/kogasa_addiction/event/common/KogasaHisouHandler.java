@@ -331,14 +331,10 @@ public final class KogasaHisouHandler {
         int temperament = getTemperament(player);
         int max = Config.HISOU_TEMPERAMENT_MAX.get();
 
-        // 已经在绯想天中：静默吞掉后续右键。
-        // 绯想天发动后气质会被清零，若不在这里拦截，按住右键会每 4 tick 再进来一次，
-        // 于是不断提示"需要满气质 0/100"。
-        // 这里必须用 PASS：服务端会把 shouldSwing() 的结果广播成挥臂动画，
-        // SUCCESS 会让按住右键期间每 4 tick 挥一次手。
+        // 绯想天持续期间不再拦截右键：外模组绯想剑（如幻想乡遗物的两种绯想剑）
+        // 有自己独特的右键 / 潜行右键攻击，事件必须继续传递下去。
+        // 这里只静默返回，避免按住右键时每 4 tick 重复提示“需要满气质”。
         if (player.getPersistentData().getLong(AWAKENING_UNTIL) > now) {
-            event.setCancellationResult(InteractionResult.PASS);
-            event.setCanceled(true);
             return;
         }
 

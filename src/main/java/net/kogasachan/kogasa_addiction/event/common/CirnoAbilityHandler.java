@@ -16,11 +16,13 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.jetbrains.annotations.Nullable;
 
 @Mod.EventBusSubscriber(modid = KogasaAddiction.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class CirnoAbilityHandler {
@@ -102,5 +104,35 @@ public class CirnoAbilityHandler {
                         KogasaNumberFormatHelper.formatTrimmed(cost, 2)).withStyle(net.minecraft.ChatFormatting.AQUA),
                 true);
         KogasaAdvancementHelper.grant(player, "cirno_revive");
+    }
+
+    /**
+     * 飞刀损坏骰的“琪露诺复活”：消耗成长值阻止飞刀变成损坏状态。
+     *
+     * <p>远程拾取时调用方可能拿不到玩家（其它模组读取掉落物），此时仍然消耗成长值，
+     * 只是不播放音效/不显示提示。
+     *
+     * @return true 表示这次损坏被阻止
+     */
+    public static boolean tryPreventKnifeBreak(@Nullable Player player, ItemStack knife) {
+        if (knife.isEmpty() || !Config.CIRNO_REVIVE_ENABLED.get()) return false;
+        if (!KogasaAbilityData.hasAbility(knife, KogasaAbility.CIRNO)) return false;
+
+        double growth = KogasaEquipmentData.getGrowth(knife);
+        double cost = Config.CIRNO_REVIVE_GROWTH_COST.get();
+        if (growth < cost) return false;
+
+        KogasaEquipmentData.setGrowth(knife, growth - cost);
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.level().playSound(null, serverPlayer.blockPosition(),
+                    SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+            serverPlayer.displayClientMessage(
+                    Component.translatable("message.kogasa_addiction.cirno_revive",
+                                    KogasaNumberFormatHelper.formatTrimmed(cost, 2))
+                            .withStyle(net.minecraft.ChatFormatting.AQUA),
+                    true);
+            KogasaAdvancementHelper.grant(serverPlayer, "cirno_revive");
+        }
+        return true;
     }
 }

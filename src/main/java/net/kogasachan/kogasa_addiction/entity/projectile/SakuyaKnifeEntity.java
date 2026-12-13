@@ -1,15 +1,17 @@
 package net.kogasachan.kogasa_addiction.entity.projectile;
 
-import net.kogasachan.kogasa_addiction.Config;
 import net.kogasachan.kogasa_addiction.entity.ModEntities;
+import net.kogasachan.kogasa_addiction.event.common.CirnoAbilityHandler;
 import net.kogasachan.kogasa_addiction.item.ModItems;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentData;
+import net.kogasachan.kogasa_addiction.util.SakuyaKnifeBreakLogic;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -37,6 +39,12 @@ public class SakuyaKnifeEntity extends ThrownTrident {
      */
     private ItemStack pickupCache = ItemStack.EMPTY;
     private boolean pickupResolved = false;
+
+    /**
+     * 最近一次尝试拾取这把飞刀的玩家，用于琪露诺“阻止损坏”的音效与提示。
+     * 不参与存档/同步；其它模组先读取掉落物时可能为 null。
+     */
+    private Player pickupPlayer;
 
     public SakuyaKnifeEntity(EntityType<? extends SakuyaKnifeEntity> type, Level level) {
         super(type, level);
@@ -119,6 +127,12 @@ public class SakuyaKnifeEntity extends ThrownTrident {
         return pickupCache.copy();
     }
 
+    @Override
+    public void playerTouch(Player player) {
+        this.pickupPlayer = player;
+        super.playerTouch(player);
+    }
+
     /**
      * 真正掷损坏骰的逻辑，只在服务端首次调用时执行一次。
      */
@@ -129,24 +143,19 @@ public class SakuyaKnifeEntity extends ThrownTrident {
         // 原始物品为空时只能返回一把新的普通飞刀
         if (originStack.isEmpty()) return new ItemStack(ModItems.SAKUYA_KNIFE.get());
 
-        // 计算当前飞刀的强化和成长值
-        int re = KogasaEquipmentData.getReinforcements(originStack);
-        double growth = KogasaEquipmentData.getGrowth(originStack);
-
-        // 计算损坏概率：基础概率 - (强化次数 + 成长值) * 降低率
-        double baseChance = Config.SAKUYA_KNIFE_BASE_BREAK_CHANCE.get();
-        double reduction = Config.SAKUYA_KNIFE_BREAK_REDUCTION.get();
-        double finalChance = Math.max(0.0, baseChance - (re * reduction) - (growth * reduction));
+        // 损坏概率：基础概率 - (强化次数 + 成长值) * 降低率
+        double finalChance = SakuyaKnifeBreakLogic.breakChance(originStack);
 
         // 掷骰子
         if (this.random.nextDouble() < finalChance) {
-            // 触发损坏：生成损坏版飞刀，并复制原有 NBT
-            ItemStack broken = new ItemStack(ModItems.BROKEN_SAKUYA_KNIFE.get());
-            if (originStack.hasTag() && originStack.getTag() != null) {
-                broken.setTag(originStack.getTag().copy());
+            // 琪露诺能力：消耗成长值阻止这次损坏
+            if (CirnoAbilityHandler.tryPreventKnifeBreak(this.pickupPlayer, originStack)) {
+                ItemStack saved = originStack.copy();
+                saved.setCount(1);
+                return saved;
             }
-            broken.setCount(1);
-            return broken;
+            // 触发损坏：生成损坏版飞刀，并复制原有 NBT
+            return SakuyaKnifeBreakLogic.toBroken(originStack);
         }
 
         // 未损坏：返回正常飞刀（保留 NBT）

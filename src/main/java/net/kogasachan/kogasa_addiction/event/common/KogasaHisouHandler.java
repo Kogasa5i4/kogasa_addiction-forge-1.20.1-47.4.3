@@ -44,6 +44,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -431,10 +432,20 @@ public final class KogasaHisouHandler {
         return multiplier;
     }
 
+    /**
+     * 视为“绯想之剑”的物品：
+     * 本家 Arcadian Dream，以及 Kaguya（绯想之剑）与 Gensokyo Relics（绯想之剑 / 绯想之剑·改）。
+     * 这些物品不一定是本模组装备，但都可以作为绯想天的发动载体。
+     */
+    private static final Set<ResourceLocation> HISOU_SWORD_IDS = Set.of(
+            ResourceLocation.fromNamespaceAndPath("arcadiandream", "hisou_sword"),
+            ResourceLocation.fromNamespaceAndPath("kaguya", "hisou_sword"),
+            ResourceLocation.fromNamespaceAndPath("gensokyo-relics", "hisou_sword"),
+            ResourceLocation.fromNamespaceAndPath("gensokyo-relics", "hisou_sword_revised"));
+
     private static boolean isHisouSword(ItemStack stack) {
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        return id != null && "arcadiandream".equals(id.getNamespace())
-                && "hisou_sword".equals(id.getPath());
+        return id != null && HISOU_SWORD_IDS.contains(id);
     }
 
     private static boolean isFriendly(Player player, LivingEntity target) {

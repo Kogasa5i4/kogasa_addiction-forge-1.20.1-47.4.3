@@ -72,31 +72,35 @@ public class KeyInit {
     }
 
     /**
-     * “按住”检测：普通键直接看 KeyMapping；若绑定的是修饰键，左右两个都算按下，
-     * 保持和原版 Shift/Ctrl/Alt 行为一致。
+     * “按住”检测：直接读物理按键状态，不依赖 {@link KeyMapping#isDown()}。
+     * 原因是原版只在没有打开界面的情况下更新 KeyMapping 状态，而 tooltip 恰恰总是在界面里显示；
+     * 若绑定的是修饰键，左右两个都算按下，保持和原版 Shift/Ctrl/Alt 行为一致。
      */
     public static boolean isHolding(KeyMapping mapping) {
-        if (mapping.isDown()) {
-            return true;
-        }
         InputConstants.Key key = mapping.getKey();
-        if (key.getType() != InputConstants.Type.KEYSYM) {
-            return false;
-        }
         long window = Minecraft.getInstance().getWindow().getWindow();
-        int code = key.getValue();
-        if (code == GLFW.GLFW_KEY_LEFT_SHIFT || code == GLFW.GLFW_KEY_RIGHT_SHIFT) {
-            return InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_SHIFT)
-                    || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_SHIFT);
+        if (key.getType() == InputConstants.Type.KEYSYM) {
+            int code = key.getValue();
+            if (code == GLFW.GLFW_KEY_UNKNOWN) {
+                return false;
+            }
+            if (code == GLFW.GLFW_KEY_LEFT_SHIFT || code == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+                return InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_SHIFT)
+                        || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_SHIFT);
+            }
+            if (code == GLFW.GLFW_KEY_LEFT_CONTROL || code == GLFW.GLFW_KEY_RIGHT_CONTROL) {
+                return InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_CONTROL)
+                        || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_CONTROL);
+            }
+            if (code == GLFW.GLFW_KEY_LEFT_ALT || code == GLFW.GLFW_KEY_RIGHT_ALT) {
+                return InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_ALT)
+                        || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_ALT);
+            }
+            return InputConstants.isKeyDown(window, code);
         }
-        if (code == GLFW.GLFW_KEY_LEFT_CONTROL || code == GLFW.GLFW_KEY_RIGHT_CONTROL) {
-            return InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_CONTROL)
-                    || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_CONTROL);
+        if (key.getType() == InputConstants.Type.MOUSE) {
+            return GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
         }
-        if (code == GLFW.GLFW_KEY_LEFT_ALT || code == GLFW.GLFW_KEY_RIGHT_ALT) {
-            return InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_ALT)
-                    || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_ALT);
-        }
-        return false;
+        return mapping.isDown();
     }
 }

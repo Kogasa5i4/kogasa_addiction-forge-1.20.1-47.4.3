@@ -2,6 +2,7 @@ package net.kogasachan.kogasa_addiction.item;
 
 import net.kogasachan.kogasa_addiction.Config;
 import net.kogasachan.kogasa_addiction.ability.KogasaAbility;
+import net.kogasachan.kogasa_addiction.client.KeyInit;
 import net.kogasachan.kogasa_addiction.util.KogasaNumberFormatHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -51,8 +52,8 @@ public class KogasaAbilityIngotItem extends Item {
         // 2. 空行分隔（具体效果说明见 JEI “能力锭”分类）
         tooltip.add(Component.empty());
 
-        // 3. 获取方式（剧透）：按住 Shift 才展开，避免提前剧透
-        if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
+        // 3. 获取方式（剧透）：按住提示键才展开，避免提前剧透
+        if (KeyInit.isHolding(KeyInit.TOOLTIP_REINFORCEMENT_KEY)) {
             tooltip.add(Component.translatable(
                             "tooltip.kogasa_addiction.ability_ingot.summary.header")
                     .withStyle(ChatFormatting.GREEN));
@@ -68,7 +69,8 @@ public class KogasaAbilityIngotItem extends Item {
             }
         } else {
             tooltip.add(Component.translatable(
-                            "tooltip.kogasa_addiction.ability_ingot.obtain.spoiler_hint")
+                            "tooltip.kogasa_addiction.ability_ingot.obtain.spoiler_hint",
+                            KeyInit.TOOLTIP_REINFORCEMENT_KEY.getTranslatedKeyMessage())
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
 

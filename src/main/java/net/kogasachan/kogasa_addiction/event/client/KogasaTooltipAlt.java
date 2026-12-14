@@ -5,12 +5,12 @@ import net.kogasachan.kogasa_addiction.ability.KogasaAbility;
 import net.kogasachan.kogasa_addiction.ability.KogasaAbilityData;
 import net.kogasachan.kogasa_addiction.ability.tooltip.KogasaAbilityTooltipContext;
 import net.kogasachan.kogasa_addiction.ability.tooltip.KogasaAbilityTooltips;
+import net.kogasachan.kogasa_addiction.client.KeyInit;
 import net.kogasachan.kogasa_addiction.util.KogasaDisplayHelper;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentData;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentHelper;
 import net.kogasachan.kogasa_addiction.util.KogasaNumberFormatHelper;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -34,7 +34,18 @@ public final class KogasaTooltipAlt {
     }
 
     public static void apply(ItemStack stack, List<Component> tooltip, double growth) {
-        if (Screen.hasAltDown()) {
+        apply(stack, tooltip, growth, KeyInit.isHolding(KeyInit.TOOLTIP_ABILITY_KEY));
+    }
+
+    /**
+     * 无条件追加能力详情；tooltip 与独立详情页共用。
+     */
+    public static void appendDetail(ItemStack stack, List<Component> tooltip, double growth) {
+        apply(stack, tooltip, growth, true);
+    }
+
+    private static void apply(ItemStack stack, List<Component> tooltip, double growth, boolean expanded) {
+        if (expanded) {
             List<KogasaAbility> abilities = KogasaAbilityData.getAbilities(stack);
             int maxSlots = KogasaAbilityData.getMaxAbilitySlots(stack);
             int usedSlots = abilities.size();
@@ -209,7 +220,8 @@ public final class KogasaTooltipAlt {
                 }
             }
         } else {
-            tooltip.add(Component.translatable("tooltip.kogasa_addiction.hint.alt")
+            tooltip.add(Component.translatable("tooltip.kogasa_addiction.hint.alt",
+                            KeyInit.TOOLTIP_ABILITY_KEY.getTranslatedKeyMessage())
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
     }

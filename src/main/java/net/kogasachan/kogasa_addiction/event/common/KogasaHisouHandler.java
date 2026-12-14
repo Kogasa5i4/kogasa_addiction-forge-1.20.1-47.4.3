@@ -162,8 +162,12 @@ public final class KogasaHisouHandler {
     @SubscribeEvent
     public static void onAttribute(ItemAttributeModifierEvent event) {
         if (!Config.HISOU_RAIMENT_ENABLED.get()) return;
+        // 注意：原版 tooltip 会对所有 EquipmentSlot 依次调用 getAttributeModifiers，
+        // 头盔/胸甲/护腿在“脚部”这一轮也会触发 ItemAttributeModifierEvent。
+        // 必须同时确认这件护甲本身就是靴子，否则它们也会显示（且只在错误的脚部槽位显示）台阶属性。
         if (event.getSlotType() == EquipmentSlot.FEET
-                && event.getItemStack().getItem() instanceof HisouArmorItem) {
+                && event.getItemStack().getItem() instanceof HisouArmorItem armor
+                && armor.getEquipmentSlot() == EquipmentSlot.FEET) {
             double step = Config.HISOU_BOOTS_STEP.get();
             if (step > 0.0D) {
                 event.addModifier(ForgeMod.STEP_HEIGHT_ADDITION.get(),

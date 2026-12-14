@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
 import net.minecraft.client.gui.screens.inventory.SignEditScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -143,13 +144,18 @@ public final class KogasaTooltipKeyHandler {
         }
 
         Set<String> names = new HashSet<>();
+        Set<String> descriptionKeys = new HashSet<>();
         for (Map.Entry<Enchantment, Integer> entry : enchantments.entrySet()) {
             names.add(entry.getKey().getFullname(entry.getValue()).getString());
+            // Enchantment Descriptions 等模组用 enchantment.<namespace>.<path>.desc 追加说明行；
+            // 这些行也要跟着附魔一起收起，否则收起后仍是一长串说明。
+            descriptionKeys.add(entry.getKey().getDescriptionId() + ".desc");
         }
 
         int firstIndex = -1;
         for (int i = 0; i < tooltip.size(); i++) {
-            if (names.contains(tooltip.get(i).getString())) {
+            Component line = tooltip.get(i);
+            if (names.contains(line.getString()) || isEnchantmentDescription(line, descriptionKeys)) {
                 firstIndex = i;
                 break;
             }
@@ -158,11 +164,31 @@ public final class KogasaTooltipKeyHandler {
             return;
         }
 
-        tooltip.removeIf(line -> names.contains(line.getString()));
+        tooltip.removeIf(line -> names.contains(line.getString())
+                || isEnchantmentDescription(line, descriptionKeys));
         tooltip.add(firstIndex, Component.translatable(
                         "tooltip.kogasa_addiction.enchantments.collapsed",
                         enchantments.size(),
                         KeyInit.TOOLTIP_ENCHANT_TOGGLE_KEY.getTranslatedKeyMessage())
                 .withStyle(ChatFormatting.GRAY));
+    }
+
+    /**
+     * 判断一行 tooltip 是否由某个附魔的描述翻译键生成。
+     *
+     * <p>EnchantmentDescriptions 会在描述前拼缩进前缀（Component.literal("  ").append(desc)），
+     * 所以要把 sibling 也递归检查一遍。
+     */
+    private static boolean isEnchantmentDescription(Component component, Set<String> descriptionKeys) {
+        if (component.getContents() instanceof TranslatableContents translatable
+                && descriptionKeys.contains(translatable.getKey())) {
+            return true;
+        }
+        for (Component sibling : component.getSiblings()) {
+            if (isEnchantmentDescription(sibling, descriptionKeys)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

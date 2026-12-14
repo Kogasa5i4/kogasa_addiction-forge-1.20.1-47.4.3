@@ -92,35 +92,52 @@ public class KogasaJEIPlugin implements IModPlugin {
      * 额外接受剑与刀类材料，这里必须一并列出，否则 JEI 会漏展示。
      */
     private static void registerReinforcementRecipes(List<AnvilReinforcementRecipe> recipes) {
-        Map<Item, List<TagKey<Item>>> equipmentTags = new LinkedHashMap<>();
-        equipmentTags.put(ModItems.KOGASA_SWORD.get(), List.of(ItemTags.SWORDS));
-        equipmentTags.put(ModItems.KOGASA_PICKAXE.get(), List.of(ItemTags.PICKAXES));
-        equipmentTags.put(ModItems.KOGASA_AXE.get(), List.of(ItemTags.AXES));
-        equipmentTags.put(ModItems.KOGASA_SHOVEL.get(), List.of(ItemTags.SHOVELS));
-        equipmentTags.put(ModItems.KOGASA_HOE.get(), List.of(ItemTags.HOES));
-        equipmentTags.put(ModItems.TENSHI_HELMET.get(), List.of(Tags.Items.ARMORS_HELMETS));
-        equipmentTags.put(ModItems.TENSHI_CHESTPLATE.get(), List.of(Tags.Items.ARMORS_CHESTPLATES));
-        equipmentTags.put(ModItems.TENSHI_LEGGINGS.get(), List.of(Tags.Items.ARMORS_LEGGINGS));
-        equipmentTags.put(ModItems.TENSHI_BOOTS.get(), List.of(Tags.Items.ARMORS_BOOTS));
-        // 绯想天衣与天子套放在同一组强化页展示。
-        equipmentTags.put(ModItems.HISOU_HELMET.get(), List.of(Tags.Items.ARMORS_HELMETS));
-        equipmentTags.put(ModItems.HISOU_CHESTPLATE.get(), List.of(Tags.Items.ARMORS_CHESTPLATES));
-        equipmentTags.put(ModItems.HISOU_LEGGINGS.get(), List.of(Tags.Items.ARMORS_LEGGINGS));
-        equipmentTags.put(ModItems.HISOU_BOOTS.get(), List.of(Tags.Items.ARMORS_BOOTS));
-        equipmentTags.put(ModItems.AYA_BOW.get(), List.of(Tags.Items.TOOLS_BOWS));
-        equipmentTags.put(ModItems.AYA_CROSSBOW.get(), List.of(Tags.Items.TOOLS_CROSSBOWS));
-        // 咲夜飞刀：运行时 matchesReinforcementMaterial 走三叉戟特例，接受三叉戟 / 剑 / 刀
-        equipmentTags.put(ModItems.SAKUYA_KNIFE.get(), List.of(
-                Tags.Items.TOOLS_TRIDENTS,
-                ItemTags.SWORDS,
-                ModItemTagsProvider.FORGE_TOOLS_KNIVES));
+        // 每一组是一页 JEI：同组装备共享强化材料标签，只是输入/输出不同。
+        // · 标准五件套 + 专业化五件套同页：剑+匕首、镐+采掘锤、斧+战斧、铲+采掘铲、锄+园艺镰；
+        // · 天子套与绯想天衣按槽位合并：头/胸/腿/脚各一页，每页同时列出两套。
+        List<EquipmentGroup> groups = List.of(
+                new EquipmentGroup(
+                        List.of(ModItems.KOGASA_SWORD.get(), ModItems.KOGASA_DAGGER.get()),
+                        List.of(ItemTags.SWORDS)),
+                new EquipmentGroup(
+                        List.of(ModItems.KOGASA_PICKAXE.get(), ModItems.KOGASA_MINING_HAMMER.get()),
+                        List.of(ItemTags.PICKAXES)),
+                new EquipmentGroup(
+                        List.of(ModItems.KOGASA_AXE.get(), ModItems.KOGASA_BATTLEAXE.get()),
+                        List.of(ItemTags.AXES)),
+                new EquipmentGroup(
+                        List.of(ModItems.KOGASA_SHOVEL.get(), ModItems.KOGASA_MINING_SHOVEL.get()),
+                        List.of(ItemTags.SHOVELS)),
+                new EquipmentGroup(
+                        List.of(ModItems.KOGASA_HOE.get(), ModItems.KOGASA_GARDEN_SCYTHE.get()),
+                        List.of(ItemTags.HOES)),
+                new EquipmentGroup(
+                        List.of(ModItems.TENSHI_HELMET.get(), ModItems.HISOU_HELMET.get()),
+                        List.of(Tags.Items.ARMORS_HELMETS)),
+                new EquipmentGroup(
+                        List.of(ModItems.TENSHI_CHESTPLATE.get(), ModItems.HISOU_CHESTPLATE.get()),
+                        List.of(Tags.Items.ARMORS_CHESTPLATES)),
+                new EquipmentGroup(
+                        List.of(ModItems.TENSHI_LEGGINGS.get(), ModItems.HISOU_LEGGINGS.get()),
+                        List.of(Tags.Items.ARMORS_LEGGINGS)),
+                new EquipmentGroup(
+                        List.of(ModItems.TENSHI_BOOTS.get(), ModItems.HISOU_BOOTS.get()),
+                        List.of(Tags.Items.ARMORS_BOOTS)),
+                new EquipmentGroup(List.of(ModItems.AYA_BOW.get()), List.of(Tags.Items.TOOLS_BOWS)),
+                new EquipmentGroup(List.of(ModItems.AYA_CROSSBOW.get()), List.of(Tags.Items.TOOLS_CROSSBOWS)),
+                // 咲夜飞刀：运行时 matchesReinforcementMaterial 走三叉戟特例，接受三叉戟 / 剑 / 刀
+                new EquipmentGroup(List.of(ModItems.SAKUYA_KNIFE.get()), List.of(
+                        Tags.Items.TOOLS_TRIDENTS,
+                        ItemTags.SWORDS,
+                        ModItemTagsProvider.FORGE_TOOLS_KNIVES))
+        );
 
-        for (Map.Entry<Item, List<TagKey<Item>>> entry : equipmentTags.entrySet()) {
-            Item kogasaItem = entry.getKey();
+        for (EquipmentGroup group : groups) {
+            Item baseItem = group.items().get(0);
 
             // 收集所有标签内物品（排除 Kogasa 自身和空气），跨标签去重
             Map<String, ItemStack> materials = new LinkedHashMap<>();
-            for (TagKey<Item> tag : entry.getValue()) {
+            for (TagKey<Item> tag : group.tags()) {
                 itemsInTag(tag).forEach(item -> {
                     if (item == Items.AIR) return;
                     // 防止用本模组装备互相强化（运行时对同名物品也会拦下）
@@ -130,7 +147,7 @@ public class KogasaJEIPlugin implements IModPlugin {
             }
 
             // 显式同步运行时按类名兼容的 ISS / 灾变装备。
-            KogasaEquipmentKind kind = KogasaEquipmentKinds.of(new ItemStack(kogasaItem));
+            KogasaEquipmentKind kind = KogasaEquipmentKinds.of(new ItemStack(baseItem));
             if (kind != null) {
                 for (Item item : ForgeRegistries.ITEMS.getValues()) {
                     if (item == Items.AIR || item instanceof IKogasaEquipment) continue;
@@ -159,16 +176,26 @@ public class KogasaJEIPlugin implements IModPlugin {
             }
             if (materials.isEmpty()) continue;
 
-            ItemStack input = new ItemStack(kogasaItem);
-            ItemStack output = input.copy();
-            KogasaEquipmentData.setReinforcements(output, 1);
+            List<ItemStack> inputs = group.items().stream().map(ItemStack::new).toList();
+            List<ItemStack> outputs = new ArrayList<>();
+            for (Item item : group.items()) {
+                ItemStack output = new ItemStack(item);
+                KogasaEquipmentData.setReinforcements(output, 1);
+                outputs.add(output);
+            }
 
             recipes.add(new AnvilReinforcementRecipe(
-                    input, new ArrayList<>(materials.values()), output, RecipeKind.REINFORCEMENT));
+                    inputs, new ArrayList<>(materials.values()), outputs, RecipeKind.REINFORCEMENT));
         }
 
         // ===== 弓弩强化配方：16 支箭（弓/弩合并展示）=====
         registerBowArrowRecipe(recipes, List.of(ModItems.AYA_BOW.get(), ModItems.AYA_CROSSBOW.get()));
+    }
+
+    /**
+     * 一页 JEI 里合并展示的一组装备：共享同样的强化材料标签。
+     */
+    private record EquipmentGroup(List<Item> items, List<TagKey<Item>> tags) {
     }
 
     /**

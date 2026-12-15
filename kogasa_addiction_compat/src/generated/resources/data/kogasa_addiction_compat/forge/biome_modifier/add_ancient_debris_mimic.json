@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "kogasa_addiction_compat:ancient_debris_mimic_large",
+    "kogasa_addiction_compat:ancient_debris_mimic_small"
+  ],
+  "step": "underground_ores"
+}

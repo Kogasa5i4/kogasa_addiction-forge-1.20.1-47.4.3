@@ -33,6 +33,8 @@ public class ModLanguageProvider extends LanguageProvider {
             add("tooltip.kogasa_addiction_compat.equipment_blueprint.usage", "主模组非专业化装备放左、蓝图放右，在铁砧中合成会直接得到目标物品，并继承原装备的成长与能力数据");
             add("tooltip.kogasa_addiction_compat.mimic", "模仿物品：%s");
             add("block.kogasa_addiction_compat.rainbow_ore", "彩虹矿石");
+            add("block.kogasa_addiction_compat.ancient_debris_mimic", "远古残骸");
+            add("item.kogasa_addiction_compat.ancient_debris_mimic", "远古残骸（？）");
             add("item.kogasa_addiction_compat.rainbow_crystal.tooltip2", "§8丢进熔岩/熔岩炼药锅可转化为随机能力锭");
             add("book.kogasa_addiction_compat.manual.name", "Kogasa Addiction: Compat 手册");
             add("book.kogasa_addiction_compat.entry.blank_equipment.name", "空白兼容装备");
@@ -63,6 +65,8 @@ public class ModLanguageProvider extends LanguageProvider {
             add("tooltip.kogasa_addiction_compat.equipment_blueprint.usage", "Put Kogasa non-specialized equipment on the left and the blueprint on the right in an anvil to get the target item with the source equipment's data");
             add("tooltip.kogasa_addiction_compat.mimic", "Mimic of: %s");
             add("block.kogasa_addiction_compat.rainbow_ore", "Rainbow Ore");
+            add("block.kogasa_addiction_compat.ancient_debris_mimic", "Ancient Debris");
+            add("item.kogasa_addiction_compat.ancient_debris_mimic", "Ancient Debris (?)");
             add("item.kogasa_addiction_compat.rainbow_crystal.tooltip2", "§8Drop into lava / lava cauldron to convert into a random ability ingot");
             add("book.kogasa_addiction_compat.manual.name", "Kogasa Addiction: Compat Manual");
             add("book.kogasa_addiction_compat.entry.blank_equipment.name", "Blank Compat Equipment");

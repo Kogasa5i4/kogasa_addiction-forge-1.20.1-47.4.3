@@ -1,0 +1,23 @@
+{
+  "feature": "kogasa_addiction_compat:ancient_debris_mimic_large",
+  "placement": [
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:triangle",
+        "min_inclusive": {
+          "absolute": -63
+        },
+        "max_inclusive": {
+          "absolute": 24
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

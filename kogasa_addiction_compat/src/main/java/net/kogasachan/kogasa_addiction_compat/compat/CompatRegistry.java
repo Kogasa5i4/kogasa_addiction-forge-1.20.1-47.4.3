@@ -54,6 +54,15 @@ public final class CompatRegistry {
     public static final RegistryObject<Item> RAINBOW_ORE_ITEM = ITEMS.register("rainbow_ore",
             () -> new BlockItem(RAINBOW_ORE.get(), new Item.Properties().fireResistant()));
 
+    /**
+     * 彩蛋方块：主世界的伪“远古残骸”。属性/贴图照抄远古残骸，但不在创造标签里展示。
+     */
+    public static final RegistryObject<Block> ANCIENT_DEBRIS_MIMIC = BLOCKS.register("ancient_debris_mimic",
+            () -> new MimicAncientDebrisBlock(BlockBehaviour.Properties.copy(Blocks.ANCIENT_DEBRIS)));
+
+    public static final RegistryObject<Item> ANCIENT_DEBRIS_MIMIC_ITEM = ITEMS.register("ancient_debris_mimic",
+            () -> new MimicAncientDebrisItem(ANCIENT_DEBRIS_MIMIC.get(), new Item.Properties().fireResistant()));
+
     private CompatRegistry() {
     }
 

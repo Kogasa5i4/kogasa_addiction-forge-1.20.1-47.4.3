@@ -33,6 +33,10 @@ public class ModLootTableProvider extends LootTableProvider {
         protected void generate() {
             add(CompatRegistry.RAINBOW_ORE.get(),
                     createOreDrop(CompatRegistry.RAINBOW_ORE.get(), CompatRegistry.RAINBOW_CRYSTAL.get()));
+            // 彩蛋方块的掉落完全由 MimicAncientDebrisBlock#getDrops 接管；
+            // 这里放一个空战利品表，避免数据生成器报“缺表”。
+            add(CompatRegistry.ANCIENT_DEBRIS_MIMIC.get(),
+                    net.minecraft.world.level.storage.loot.LootTable.lootTable());
         }
 
         @Override

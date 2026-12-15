@@ -205,8 +205,11 @@ public class Config {
 
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> FORCE_ACTUAL_STAT_ITEMS = BUILDER
             .comment("Item IDs (modid:item) that always use the item's default ATTACK_DAMAGE, even if also listed as dynamic. Supports * and ? wildcards.\n" +
-                    "始终使用物品默认 ATTACK_DAMAGE 的物品 ID，即使同时命中动态列表；支持 * 和 ? 通配符。")
-            .defineListAllowEmpty("forceActualStatItems", List.of(),
+                    "始终使用物品实际 ATTACK_DAMAGE 属性的物品 ID，即使同时命中动态列表；支持 * 和 ? 通配符。\n" +
+                    "默认包含幻想乡遗物的冈格尼尔与莱瓦汀：它们重写了 getAttributeModifiers 来给攻击力，"
+                    + "不在物品默认属性表里，这里强制读取实际属性作为吸收基准。")
+            .defineListAllowEmpty("forceActualStatItems",
+                    List.of("gensokyo-relics:gungnir", "gensokyo-relics:laevatain"),
                     o -> o instanceof String s && !s.isBlank());
 
     static {

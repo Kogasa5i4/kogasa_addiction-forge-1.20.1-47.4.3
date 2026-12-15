@@ -36,6 +36,10 @@ public final class KogasaCompatAddon {
         KogasaEquipmentHelper.registerEquipmentPredicate(KogasaCompat::isCompatible);
         KogasaEquipmentHelper.registerReinforcementMatcher(
                 net.kogasachan.kogasa_addiction_compat.compat.MagicMimicCompat::matchesStaffMaterial);
+        // genericEquipment 配置列表（默认含灾变与幻想乡遗物的冈格尼尔/莱瓦汀）里的武器，
+        // 即使不是 SwordItem 也没打 minecraft:swords 标签，也可以作为剑/斧/飞刀的强化材料。
+        KogasaEquipmentHelper.registerReinforcementMatcher(
+                net.kogasachan.kogasa_addiction_compat.compat.CompatGenericEquipment::matchesConfiguredMaterial);
         if (net.minecraftforge.fml.ModList.get().isLoaded("slashblade")) {
             SlashBladeCompat.register();
         }

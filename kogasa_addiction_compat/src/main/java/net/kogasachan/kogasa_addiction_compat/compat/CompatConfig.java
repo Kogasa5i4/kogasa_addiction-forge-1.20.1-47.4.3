@@ -125,13 +125,14 @@ public final class CompatConfig {
         GENERIC_EQUIPMENT = builder
                 .comment("""
                         Items whose class does not extend SwordItem/DiggerItem/TridentItem/etc. but should still be treated as generic equipment when combined with a rainbow crystal.
-                        Default: cataclysm:* (Cataclysm weapons extend plain Item).
+                        Default: cataclysm:* (Cataclysm weapons extend plain Item), plus Gensokyo Relics' gungnir / laevatain.
                         Only items with attack attributes, mining speed, or max damage > 0 are eligible; armor is excluded.
                         类没有继承原版武器/工具基类、但需要按通用装备兼容的物品。支持 * 通配符。
-                        默认 cataclysm:*（灾变武器直接继承 Item）。
+                        默认 cataclysm:*（灾变武器直接继承 Item），另外包含幻想乡遗物的冈格尼尔与莱瓦汀
+                        （它们也直接继承 Item，既不是 SwordItem 也没有 minecraft:swords 标签）。
                         仅攻击属性/挖掘速度/有耐久度的物品生效，护甲除外。""")
                 .defineListAllowEmpty("genericEquipment",
-                        List.of("cataclysm:*"),
+                        List.of("cataclysm:*", "gensokyo-relics:gungnir", "gensokyo-relics:laevatain"),
                         o -> o instanceof String s && !s.isBlank());
         builder.pop();
 

@@ -306,14 +306,16 @@ public class KogasaEquipmentHelper {
                     AttributeModifier.Operation.ADDITION));
         }
 
-        // 乘法吸收保留来源装备的 UUID 与 operation。
+        // 乘法吸收同样参与成长：数值按同一成长倍率线性放大（+20% 在成长 50% 时变成 +30%），
+        // 并保留来源装备的 UUID 与 operation。成长黑名单内的属性倍率仍为 1。
         for (KogasaEquipmentData.AbsorbedMultiplier entry : absorbedMultipliers) {
             if (absorbedLegacy.contains(entry.attribute())) continue;
             Attribute attribute = ForgeRegistries.ATTRIBUTES.getValue(entry.attribute());
             if (attribute == null || entry.amount() <= 0.0D) continue;
             builder.put(attribute, new AttributeModifier(
                     entry.uuid(), "Kogasa absorbed multiplier " + entry.attribute(),
-                    entry.amount(), entry.operation()));
+                    entry.amount() * KogasaAttributeGrowth.multiplier(stack, entry.attribute()),
+                    entry.operation()));
         }
     }
 

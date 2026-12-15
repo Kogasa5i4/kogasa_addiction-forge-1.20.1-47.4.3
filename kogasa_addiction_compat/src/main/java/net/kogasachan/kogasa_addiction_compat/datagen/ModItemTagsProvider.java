@@ -50,7 +50,14 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         if (BlankEquipmentItems.present(BlankEquipmentItems.BLANK_GUN)) compatible.add(BlankEquipmentItems.BLANK_GUN.get());
         if (BlankEquipmentItems.present(BlankEquipmentItems.BLANK_SLASHBLADE)) compatible.add(BlankEquipmentItems.BLANK_SLASHBLADE.get());
         if (BlankEquipmentItems.present(BlankEquipmentItems.BLANK_STAFF)) compatible.add(BlankEquipmentItems.BLANK_STAFF.get());
-        if (BlankEquipmentItems.present(BlankEquipmentItems.BLANK_SPELLBOOK)) compatible.add(BlankEquipmentItems.BLANK_SPELLBOOK.get());
+        if (BlankEquipmentItems.present(BlankEquipmentItems.BLANK_SPELLBOOK)) {
+            compatible.add(BlankEquipmentItems.BLANK_SPELLBOOK.get());
+            // 法术书 Curios 槽位按标签匹配（ISS 自己的法术书全在 curios:spellbook 里）。
+            // 空白之书要进同一标签，才能被装进法术书槽。
+            tag(TagKey.create(Registries.ITEM,
+                    ResourceLocation.fromNamespaceAndPath("curios", "spellbook")))
+                    .add(BlankEquipmentItems.BLANK_SPELLBOOK.get());
+        }
 
         copy(ModBlockTagsProvider.FORGE_ORES, FORGE_ORES);
         copy(ModBlockTagsProvider.FORGE_ORES_RAINBOW, FORGE_ORES_RAINBOW);

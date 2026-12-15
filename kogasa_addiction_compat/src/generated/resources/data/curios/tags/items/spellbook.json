@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "kogasa_addiction_compat:blank_spellbook",
+      "required": false
+    }
+  ]
+}

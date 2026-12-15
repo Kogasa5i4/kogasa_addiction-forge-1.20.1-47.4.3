@@ -325,9 +325,12 @@ public final class CompatAttributeHandler {
             if (skip.contains(entry.attribute()) || entry.amount() <= 0.0D) continue;
             Attribute attribute = ForgeRegistries.ATTRIBUTES.getValue(entry.attribute());
             if (attribute == null) continue;
+            // 乘法吸收也按成长倍率线性增长，和加法属性、主模组装备的处理一致。
+            double amount = entry.amount() * KogasaAttributeGrowth.multiplier(stack, entry.attribute());
+            if (amount == 0.0D) continue;
             event.addModifier(attribute, new AttributeModifier(
                     entry.uuid(), "Kogasa absorbed multiplier " + entry.attribute(),
-                    entry.amount(), entry.operation()));
+                    amount, entry.operation()));
         }
     }
 

@@ -7,13 +7,14 @@
     {
       "type": "minecraft:height_range",
       "height": {
-        "type": "minecraft:triangle",
+        "type": "minecraft:trapezoid",
         "min_inclusive": {
           "absolute": -63
         },
         "max_inclusive": {
           "absolute": 24
-        }
+        },
+        "plateau": 0
       }
     },
     {

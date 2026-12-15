@@ -73,7 +73,9 @@ public final class CompatCurioAttributeHandler {
             double value = KogasaAttributeGrowth.applyCap(id, (base + add) * growth);
             if (value <= 0.0D) continue;
 
-            event.removeAttribute(attribute);
+            // 只替换 ADDITION 原属性；Curios 原属性里的 MULTIPLY_BASE 等其它运算原样保留，
+            // 不能把法术书自带的百分比属性弄丢。
+            removeAdditions(event, attribute);
             event.addModifier(attribute, new AttributeModifier(
                     UUID.nameUUIDFromBytes(("kogasa_absorbed:" + id).getBytes(StandardCharsets.UTF_8)),
                     "Kogasa growth " + id, value, AttributeModifier.Operation.ADDITION));
@@ -89,6 +91,14 @@ public final class CompatCurioAttributeHandler {
             event.addModifier(attribute, new AttributeModifier(
                     entry.uuid(), "Kogasa absorbed multiplier " + entry.attribute(),
                     amount, entry.operation()));
+        }
+    }
+
+    private static void removeAdditions(CurioAttributeModifierEvent event, Attribute attribute) {
+        for (AttributeModifier modifier : new java.util.ArrayList<>(event.getModifiers().get(attribute))) {
+            if (modifier.getOperation() == AttributeModifier.Operation.ADDITION) {
+                event.removeModifier(attribute, modifier);
+            }
         }
     }
 

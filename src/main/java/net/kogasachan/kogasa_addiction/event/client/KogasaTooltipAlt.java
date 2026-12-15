@@ -100,9 +100,10 @@ public final class KogasaTooltipAlt {
                 tooltip.add(Component.translatable("tooltip.kogasa_addiction.abilities.how_to")
                         .withStyle(ChatFormatting.DARK_GRAY));
             }
-            // 槽位已用满且下一个槽仍在成长可达范围内 → 显示解锁提示
-            if (usedSlots >= maxSlots) {
-                double nextSlotGrowth = KogasaAbilityData.getGrowthForNextSlot(maxSlots);
+            // 槽位已用满、仍存在下一槽（未达 abilitySlotMax）且下一个槽在成长可达范围内 → 显示解锁提示
+            if (usedSlots >= maxSlots && maxSlots < ClientConfigCache.get(Config.ABILITY_SLOT_MAX)) {
+                double nextSlotGrowth = ClientConfigCache.get(Config.ABILITY_SLOT_INITIAL_GROWTH)
+                        + maxSlots * ClientConfigCache.get(Config.ABILITY_SLOT_GROWTH_INCREMENT);
                 if (nextSlotGrowth <= ClientConfigCache.get(Config.MAX_GROWTH)) {
                     tooltip.add(Component.translatable(
                                     "tooltip.kogasa_addiction.abilities.full_hint",

@@ -9,11 +9,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -23,18 +22,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.AnvilUpdateEvent;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
 
-import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.function.Supplier;
 
 /**
  * 弓弩共用弹药：装载、判定、发射。
  */
 public final class KogasaAmmoService {
-
-    private static final String YH = "youkaishomecoming";
 
     private KogasaAmmoService() {
     }
@@ -88,11 +85,20 @@ public final class KogasaAmmoService {
         return true;
     }
 
+    /** danmaku_unified（及其 danmaku_api）的符卡物品类名。用反射识别，主模组不硬依赖它们。 */
+    private static final String UNIFIED_CARD = "net.reimaden.danmakuunified.spell.SpellCardItem";
+    private static final String UNIFIED_DELEGATING = "net.reimaden.danmakuunified.item.DelegatingSpellItem";
+    private static final String API_SPELL = "dev.xkmc.danmakuapi.content.item.SpellItem";
+    private static final String API_CUSTOM_SPELL = "dev.xkmc.danmakuapi.content.item.CustomSpellItem";
+
     /**
-     * 妖归弹药分类；非妖归物品或未安装妖归时返回 null。
+     * 妖归/情归（now danmaku_api 3.x）弹幕、激光和符卡分类；非此类物品返回 null。
+     *
+     * <p>danmaku_unified 接入后，YH 2.7.3 的 DanmakuItem / LaserItem / SpellItem
+     * 已迁移到 danmaku_api 同名类，这里按类名判断，不再依赖旧 youkaishomecoming 类名。
      */
     public static KogasaAbilityData.AmmoType yhAmmoType(ItemStack stack) {
-        if (stack.isEmpty() || !ModList.get().isLoaded(YH)) return null;
+        if (stack.isEmpty()) return null;
         String className = stack.getItem().getClass().getName();
         if (className.endsWith("DanmakuItem")) {
             return KogasaAbilityData.AmmoType.YH_DANMAKU;
@@ -100,10 +106,20 @@ public final class KogasaAmmoService {
         if (className.endsWith("LaserItem")) {
             return KogasaAbilityData.AmmoType.YH_LASER;
         }
-        if (implementsSpell(stack.getItem())) {
+        if (implementsSpell(stack.getItem()) || isUnifiedSpell(stack.getItem())) {
             return KogasaAbilityData.AmmoType.YH_SPELL;
         }
         return null;
+    }
+
+    private static boolean isUnifiedSpell(Item item) {
+        String name = item.getClass().getName();
+        return name.equals(UNIFIED_CARD) || name.equals(UNIFIED_DELEGATING)
+                || name.equals(API_SPELL) || name.equals(API_CUSTOM_SPELL);
+    }
+
+    private static boolean isUnifiedPatternCard(Item item) {
+        return item.getClass().getName().equals(UNIFIED_CARD);
     }
 
     private static boolean isIssScroll(Item item) {
@@ -133,7 +149,7 @@ public final class KogasaAmmoService {
     }
 
     public static boolean isSpellAmmo(Item item) {
-        return isIssScroll(item) || isGoetyFocus(item) || isArsSpell(item);
+        return isIssScroll(item) || isGoetyFocus(item) || isArsSpell(item) || isUnifiedSpell(item);
     }
 
     private static void accept(AnvilUpdateEvent event, ItemStack result) {
@@ -161,57 +177,29 @@ public final class KogasaAmmoService {
                 : KogasaEquipmentHelper.getBowArrowCount(weapon);
     }
 
+    /** 模拟一次“右键使用弹药物品”，临时把主手换成弹药，用完立即换回。 */
+    private static boolean useTemporarily(ServerPlayer player, ItemStack ammo, float yawOffset) {
+        ItemStack original = player.getMainHandItem();
+        float oldYaw = player.getYRot();
+        try {
+            player.setItemInHand(InteractionHand.MAIN_HAND, ammo.copy());
+            if (yawOffset != 0.0F) player.setYRot(oldYaw + yawOffset);
+            InteractionResultHolder<ItemStack> result = player.getItemInHand(InteractionHand.MAIN_HAND)
+                    .getItem().use(player.level(), player, InteractionHand.MAIN_HAND);
+            return result.getResult().consumesAction();
+        } catch (RuntimeException ignored) {
+            return false;
+        } finally {
+            player.setItemInHand(InteractionHand.MAIN_HAND, original);
+            if (yawOffset != 0.0F) player.setYRot(oldYaw);
+        }
+    }
+
     private static boolean spawnDanmaku(ServerPlayer player, ItemStack ammo,
                                         KogasaAbilityData.AmmoType type, float yawOffset) {
-        try {
-            String path = type == KogasaAbilityData.AmmoType.YH_LASER ? "item_laser" : "item_danmaku";
-            EntityType<?> entityType = ForgeRegistries.ENTITY_TYPES.getValue(
-                    ResourceLocation.fromNamespaceAndPath(YH, path));
-            if (entityType == null) return false;
-
-            Class<?> clazz = Class.forName(type == KogasaAbilityData.AmmoType.YH_LASER
-                    ? "dev.xkmc.youkaishomecoming.content.entity.danmaku.ItemLaserEntity"
-                    : "dev.xkmc.youkaishomecoming.content.entity.danmaku.ItemDanmakuEntity");
-            Constructor<?> ctor = clazz.getConstructor(EntityType.class, LivingEntity.class, Level.class);
-            Object entity = ctor.newInstance(entityType, player, player.level());
-            clazz.getMethod("setItem", ItemStack.class).invoke(entity, ammo.copyWithCount(1));
-
-            float damage = readDamage(ammo.getItem());
-            Vec3 direction = lookDirection(player, yawOffset);
-            if (type == KogasaAbilityData.AmmoType.YH_LASER) {
-                clazz.getMethod("setup", float.class, int.class, float.class, boolean.class, Vec3.class)
-                        .invoke(entity, damage, 40, 40.0F, false, direction);
-            } else {
-                clazz.getMethod("setup", float.class, int.class, boolean.class, boolean.class, Vec3.class)
-                        .invoke(entity, damage, 40, false, false, direction);
-            }
-
-            Entity spawned = (Entity) entity;
-            spawned.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
-            player.level().addFreshEntity(spawned);
-            return true;
-        } catch (ReflectiveOperationException | RuntimeException ignored) {
-            return false;
-        }
-    }
-
-    private static float readDamage(Item item) {
-        try {
-            Object bullet = item.getClass().getField("type").get(item);
-            Object damage = bullet.getClass().getMethod("damage").invoke(bullet);
-            return ((Number) damage).floatValue();
-        } catch (ReflectiveOperationException | RuntimeException ignored) {
-            return 4.0F;
-        }
-    }
-
-    private static Vec3 lookDirection(ServerPlayer player, float yawOffset) {
-        float yaw = player.getYRot() + yawOffset;
-        float pitch = player.getXRot();
-        float fx = -Mth.sin(yaw * ((float) Math.PI / 180F)) * Mth.cos(pitch * ((float) Math.PI / 180F));
-        float fy = -Mth.sin(pitch * ((float) Math.PI / 180F));
-        float fz = Mth.cos(yaw * ((float) Math.PI / 180F)) * Mth.cos(pitch * ((float) Math.PI / 180F));
-        return new Vec3(fx, fy, fz);
+        // danmaku_unified 后，弹幕/激光物品由 danmaku_api 提供并带自己的右键释放逻辑
+        //（生成实体、伤害、寿命、音效、冷却由物品自己决定）。这里直接模拟一次右键使用。
+        return useTemporarily(player, ammo, yawOffset);
     }
 
     private static boolean implementsSpell(Item item) {
@@ -243,6 +231,9 @@ public final class KogasaAmmoService {
         if (type == KogasaAbilityData.AmmoType.SPELL) {
             boolean target = KogasaAbilityData.spellRequiresTarget(weapon) || requiresTarget(ammo);
             if (target) return FireResult.PROJECTILE;
+            if (isUnifiedPatternCard(ammo.getItem())) {
+                return fireUnifiedPatternCard(weapon, ammo, player) ? FireResult.IMMEDIATE : FireResult.FAIL;
+            }
             return castSpellAmmo(ammo, player) ? FireResult.IMMEDIATE : FireResult.FAIL;
         }
         if (type != KogasaAbilityData.AmmoType.YH_DANMAKU
@@ -260,6 +251,31 @@ public final class KogasaAmmoService {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.5F, 0.8F);
         return FireResult.IMMEDIATE;
+    }
+
+    /**
+     * danmaku_unified 的纯符卡（SpellCardItem）：用它自己的 use 逻辑释放（会正确处理等级耗能、
+     * 冷却和三次耐久），再把用后的耐久写回弓弩里保存的弹药副本。
+     */
+    private static boolean fireUnifiedPatternCard(ItemStack weapon, ItemStack ammo, ServerPlayer player) {
+        ItemStack original = player.getMainHandItem();
+        ItemStack afterUse = ammo;
+        boolean ok;
+        try {
+            player.setItemInHand(InteractionHand.MAIN_HAND, ammo.copy());
+            InteractionResultHolder<ItemStack> result = player.getItemInHand(InteractionHand.MAIN_HAND)
+                    .getItem().use(player.level(), player, InteractionHand.MAIN_HAND);
+            ok = result.getResult().consumesAction();
+            afterUse = player.getItemInHand(InteractionHand.MAIN_HAND).copy();
+        } catch (RuntimeException ignored) {
+            return false;
+        } finally {
+            player.setItemInHand(InteractionHand.MAIN_HAND, original);
+        }
+        if (!ok || afterUse.isEmpty()) return false;
+        afterUse.setCount(1);
+        KogasaAbilityData.setSpellAmmo(weapon, afterUse, KogasaAbilityData.spellRequiresTarget(weapon));
+        return true;
     }
 
     /**
@@ -364,48 +380,55 @@ public final class KogasaAmmoService {
     }
 
     private static boolean isYhSpellItem(Item item) {
-        for (Class<?> c = item.getClass(); c != null; c = c.getSuperclass()) {
-            for (Class<?> i : c.getInterfaces()) {
-                if (i.getName().equals("dev.xkmc.youkaishomecoming.content.item.danmaku.ISpellItem")) return true;
-            }
-        }
-        return item.getClass().getName().endsWith(".SpellItem")
-                || item.getClass().getName().endsWith(".CustomSpellItem");
+        return isUnifiedSpell(item);
     }
 
-    private static boolean castYhAtTarget(ItemStack ammo, ServerPlayer player,
-                                          net.minecraft.world.entity.LivingEntity target) {
+    /**
+     * 读取 danmaku_api SpellItem / CustomSpellItem（含 danmaku_unified 的委托符卡）内部的
+     * 法术 Supplier，并通过 danmaku_api 的 SpellContainer 释放。
+     *
+     * <p>和 danmaku_unified 自己的 IssBridge.castYhItem 相同：SpellItem 取 private spell 字段，
+     * CustomSpellItem 取 private def 字段后调用 createInstance；DelegatingSpellItem 先解析回
+     * 它委托的原始物品。这样不依赖旧 youkaishomecoming 的 castSpell 反射入口。
+     */
+    private static Supplier<?> unifiedSpellSupplier(Item item) {
         try {
-            Object item = ammo.getItem();
-            Object supplier = null;
-            Class<?> type = item.getClass();
-            while (type != null && supplier == null) {
-                try {
-                    var field = type.getDeclaredField("spell");
-                    field.setAccessible(true);
-                    supplier = field.get(item);
-                } catch (NoSuchFieldException ignored) {
-                }
-                if (supplier == null) {
-                    try {
-                        var field = type.getDeclaredField("def");
-                        field.setAccessible(true);
-                        Object def = field.get(item);
-                        supplier = (java.util.function.Supplier<Object>) () -> {
-                            try {
-                                return def.getClass().getMethod("createInstance").invoke(def);
-                            } catch (ReflectiveOperationException e) {
-                                throw new RuntimeException(e);
-                            }
-                        };
-                    } catch (NoSuchFieldException ignored) {
-                    }
-                }
-                type = type.getSuperclass();
+            String name = item.getClass().getName();
+            if (name.equals(UNIFIED_DELEGATING)) {
+                Object delegate = item.getClass().getMethod("delegateItem").invoke(item);
+                return delegate instanceof Item original ? unifiedSpellSupplier(original) : null;
             }
+            if (name.equals(API_SPELL)) {
+                Field field = Class.forName(API_SPELL).getDeclaredField("spell");
+                field.setAccessible(true);
+                Object value = field.get(item);
+                return value instanceof Supplier<?> supplier ? supplier : null;
+            }
+            if (name.equals(API_CUSTOM_SPELL)) {
+                Field field = Class.forName(API_CUSTOM_SPELL).getDeclaredField("def");
+                field.setAccessible(true);
+                Object data = field.get(item);
+                Method create = data.getClass().getMethod("createInstance");
+                return () -> {
+                    try {
+                        return create.invoke(data);
+                    } catch (ReflectiveOperationException e) {
+                        throw new RuntimeException(e);
+                    }
+                };
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+        }
+        return null;
+    }
+
+    private static boolean castUnifiedSpell(ItemStack ammo, ServerPlayer player,
+                                            net.minecraft.world.entity.LivingEntity target) {
+        try {
+            Supplier<?> supplier = unifiedSpellSupplier(ammo.getItem());
             if (supplier == null) return false;
-            Class<?> container = Class.forName("dev.xkmc.youkaishomecoming.content.spell.item.SpellContainer");
-            container.getMethod("castSpell", ServerPlayer.class, java.util.function.Supplier.class,
+            Class.forName("dev.xkmc.danmakuapi.content.spell.item.SpellContainer")
+                    .getMethod("castSpell", ServerPlayer.class, Supplier.class,
                             net.minecraft.world.entity.LivingEntity.class)
                     .invoke(null, player, supplier, target);
             return true;
@@ -415,51 +438,12 @@ public final class KogasaAmmoService {
     }
 
     private static boolean castYhSpell(ItemStack ammo, ServerPlayer player) {
-        try {
-            Method method = ammo.getItem().getClass().getMethod("castSpell",
-                    ItemStack.class, net.minecraft.world.entity.player.Player.class,
-                    boolean.class, boolean.class);
-            Object result = method.invoke(ammo.getItem(), ammo, player, false, false);
-            boolean ok = !(result instanceof Boolean b) || b;
-            if (!ok) {
-                Object forced = castYhIgnoringTarget(ammo, player);
-                if (forced != null) {
-                    return !(forced instanceof Boolean b) || b;
-                }
-            }
-            return ok;
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return false;
-        }
+        return castUnifiedSpell(ammo, player, null);
     }
 
-    private static Object castYhIgnoringTarget(ItemStack ammo, ServerPlayer player) {
-        try {
-            Object item = ammo.getItem();
-            Class<?> type = item.getClass();
-            java.lang.reflect.Field field = null;
-            while (type != null && field == null) {
-                try {
-                    field = type.getDeclaredField("requireTarget");
-                } catch (NoSuchFieldException ignored) {
-                    type = type.getSuperclass();
-                }
-            }
-            if (field == null) return null;
-            field.setAccessible(true);
-            boolean old = field.getBoolean(item);
-            if (!old) return null;
-            field.setBoolean(item, false);
-            try {
-                var method = item.getClass().getMethod("castSpell", ItemStack.class,
-                        net.minecraft.world.entity.player.Player.class, boolean.class, boolean.class);
-                return method.invoke(item, ammo, player, false, false);
-            } finally {
-                field.setBoolean(item, old);
-            }
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return null;
-        }
+    private static boolean castYhAtTarget(ItemStack ammo, ServerPlayer player,
+                                          net.minecraft.world.entity.LivingEntity target) {
+        return castUnifiedSpell(ammo, player, target);
     }
 
     private static boolean castSpellAmmo(ItemStack ammo, ServerPlayer player) {
@@ -467,7 +451,8 @@ public final class KogasaAmmoService {
             if (isIssScroll(ammo.getItem())) return castIss(ammo, player);
             if (isGoetyFocus(ammo.getItem())) return castGoety(ammo, player);
             if (isArsSpell(ammo.getItem())) return castArs(ammo, player);
-            return castYhSpell(ammo, player);
+            if (isUnifiedSpell(ammo.getItem())) return castUnifiedSpell(ammo, player, null);
+            return false;
         } catch (ReflectiveOperationException | RuntimeException e) {
             return false;
         }
@@ -544,6 +529,14 @@ public final class KogasaAmmoService {
     private static boolean requiresTarget(ItemStack ammo) {
         if (ammo.is(REQUIRES_TARGET)) return true;
         Item item = ammo.getItem();
+        // danmaku_unified 的委托符卡自身 requireTarget 恒为 true（占位），要读被委托的原始物品。
+        if (item.getClass().getName().equals(UNIFIED_DELEGATING)) {
+            try {
+                Object delegate = item.getClass().getMethod("delegateItem").invoke(item);
+                if (delegate instanceof Item original) item = original;
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+            }
+        }
         for (Class<?> type = item.getClass(); type != null; type = type.getSuperclass()) {
             try {
                 var field = type.getDeclaredField("requireTarget");

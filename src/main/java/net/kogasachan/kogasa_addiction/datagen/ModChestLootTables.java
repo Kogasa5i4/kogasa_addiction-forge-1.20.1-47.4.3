@@ -244,7 +244,10 @@ public class ModChestLootTables implements LootTableSubProvider {
                         .add(item(Items.WRITABLE_BOOK, 6))
                         .add(count(Items.FEATHER, 8, 2, 6)))
                 .withPool(pool(UniformGenerator.between(1, 2))
-                        .add(enchantMending(Items.ENCHANTED_BOOK, 10)))
+                        // 必须用普通书：EnchantRandomlyFunction 只在物品是 minecraft:book 时才会
+                        // 转成附魔书并写入 StoredEnchantments。直接给附魔书会写进普通 Enchantments
+                        // 标签，铁砧读不到（Book 才会被转换，见 EnchantRandomlyFunction.enchantItem）。
+                        .add(enchantMending(Items.BOOK, 10)))
                 .withPool(pool(UniformGenerator.between(1, 2))
                         .add(count(Items.SOUL_SAND, 10, 2, 6))
                         .add(count(Items.GLOWSTONE, 8, 1, 4))

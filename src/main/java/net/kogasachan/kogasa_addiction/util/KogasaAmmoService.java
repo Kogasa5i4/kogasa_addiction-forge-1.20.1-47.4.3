@@ -249,7 +249,7 @@ public final class KogasaAmmoService {
             boolean target = KogasaAbilityData.spellRequiresTarget(weapon) || requiresTarget(ammo);
             if (target) return FireResult.PROJECTILE;
             if (isUnifiedPatternCard(ammo.getItem())) {
-                return fireUnifiedPatternCard(weapon, ammo, player) ? FireResult.IMMEDIATE : FireResult.FAIL;
+                return fireUnifiedPatternCard(ammo, player) ? FireResult.IMMEDIATE : FireResult.FAIL;
             }
             return castSpellAmmo(ammo, player) ? FireResult.IMMEDIATE : FireResult.FAIL;
         }
@@ -271,36 +271,46 @@ public final class KogasaAmmoService {
     }
 
     /**
-     * danmaku_unified 的纯符卡（SpellCardItem）：用它自己的 use 逻辑释放（会正确处理等级耗能、
-     * 冷却和三次耐久），再把用后的耐久写回弓弩里保存的弹药副本。
+     * danmaku_unified 的纯符卡（SpellCardItem）作为弓弩弹药时直接释放它的弹幕形态。
+     *
+     * <p>不能调用 {@code SpellCardItem.use()}：它会把耐久写进物品，耗尽后还会扣 BattleResource.POWER；
+     * 而塞进弓弩里的弹药是 NBT 副本，玩家根本无法修复它。作为弹药应当无限使用，只消耗箭矢与弓弩耐久。
+     * 这里复刻 use() 的释放部分（SpellContainer.castSpell + 每次新建 PatternSpell），
+     * 不碰物品耐久、冷却与 Power。</p>
      */
-    private static boolean fireUnifiedPatternCard(ItemStack weapon, ItemStack ammo, ServerPlayer player) {
-        // SpellCardItem.use 在符卡耐久耗尽后会改扣 BattleResource.POWER。作为弓弩弹药时不走 Power：
-        // 三次耐久用完后直接拒绝，提示玩家修复符卡（与它自己的 exhausted 文案一致）。
-        if (!player.isCreative() && ammo.getMaxDamage() > 0
-                && ammo.getDamageValue() >= ammo.getMaxDamage()) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                    "item.danmaku_unified.spell_card.exhausted"), true);
-            return false;
-        }
-        ItemStack original = player.getMainHandItem();
-        ItemStack afterUse = ammo;
-        boolean ok;
+    private static boolean fireUnifiedPatternCard(ItemStack ammo, ServerPlayer player) {
         try {
-            player.setItemInHand(InteractionHand.MAIN_HAND, ammo.copy());
-            InteractionResultHolder<ItemStack> result = player.getItemInHand(InteractionHand.MAIN_HAND)
-                    .getItem().use(player.level(), player, InteractionHand.MAIN_HAND);
-            ok = result.getResult().consumesAction();
-            afterUse = player.getItemInHand(InteractionHand.MAIN_HAND).copy();
-        } catch (RuntimeException ignored) {
+            Object item = ammo.getItem();
+            Object definition = item.getClass().getMethod("definition").invoke(item);
+            Class<?> definitionType = Class.forName(
+                    "net.reimaden.danmakuunified.spell.SpellCardDefinition");
+            Class<?> patternType = Class.forName("net.reimaden.danmakuunified.spell.PatternSpell");
+            var ctor = patternType.getConstructor(definitionType);
+            Supplier<?> supplier = () -> {
+                try {
+                    return ctor.newInstance(definition);
+                } catch (ReflectiveOperationException e) {
+                    throw new RuntimeException(e);
+                }
+            };
+            Class.forName("dev.xkmc.danmakuapi.content.spell.item.SpellContainer")
+                    .getMethod("castSpell", ServerPlayer.class, Supplier.class,
+                            net.minecraft.world.entity.LivingEntity.class)
+                    .invoke(null, player, supplier, null);
+            // 与 SpellCardItem.use() 相同的施放反馈（动作栏提示 + 音效），不涉及消耗。
+            if (definition != null) {
+                Object key = definition.getClass().getMethod("translationKey").invoke(definition);
+                if (key instanceof String s) {
+                    player.displayClientMessage(
+                            net.minecraft.network.chat.Component.translatable(s), true);
+                }
+            }
+            player.level().playSound(null, player.blockPosition(),
+                    SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
             return false;
-        } finally {
-            player.setItemInHand(InteractionHand.MAIN_HAND, original);
         }
-        if (!ok || afterUse.isEmpty()) return false;
-        afterUse.setCount(1);
-        KogasaAbilityData.setSpellAmmo(weapon, afterUse, KogasaAbilityData.spellRequiresTarget(weapon));
-        return true;
     }
 
     /**

@@ -112,14 +112,29 @@ public final class KogasaAmmoService {
         return null;
     }
 
+    /**
+     * 三种命名空间的符卡都要认：
+     * 旧妖归 {@code dev.xkmc.youkaishomecoming.content.item.danmaku.*}、
+     * 新妖归 {@code dev.xkmc.danmakuapi.content.item.*}、
+     * 以及 unified 魔改 {@code net.reimaden.danmakuunified.*}。
+     * 按类层级里的全名判断，子类/委托子类也算。
+     */
+    private static boolean hasClassInHierarchy(Class<?> type, String... names) {
+        for (Class<?> c = type; c != null; c = c.getSuperclass()) {
+            for (String name : names) {
+                if (c.getName().equals(name)) return true;
+            }
+        }
+        return false;
+    }
+
     private static boolean isUnifiedSpell(Item item) {
-        String name = item.getClass().getName();
-        return name.equals(UNIFIED_CARD) || name.equals(UNIFIED_DELEGATING)
-                || name.equals(API_SPELL) || name.equals(API_CUSTOM_SPELL);
+        return hasClassInHierarchy(item.getClass(),
+                UNIFIED_CARD, UNIFIED_DELEGATING, API_SPELL, API_CUSTOM_SPELL);
     }
 
     private static boolean isUnifiedPatternCard(Item item) {
-        return item.getClass().getName().equals(UNIFIED_CARD);
+        return hasClassInHierarchy(item.getClass(), UNIFIED_CARD);
     }
 
     private static boolean isIssScroll(Item item) {
@@ -203,8 +218,10 @@ public final class KogasaAmmoService {
     }
 
     private static boolean implementsSpell(Item item) {
-        for (Class<?> type : item.getClass().getInterfaces()) {
-            if ("ISpellItem".equals(type.getSimpleName())) return true;
+        for (Class<?> type = item.getClass(); type != null; type = type.getSuperclass()) {
+            for (Class<?> iface : type.getInterfaces()) {
+                if ("ISpellItem".equals(iface.getSimpleName())) return true;
+            }
         }
         // 某些符卡可能通过父类实现，方法存在即可。
         try {
@@ -258,6 +275,14 @@ public final class KogasaAmmoService {
      * 冷却和三次耐久），再把用后的耐久写回弓弩里保存的弹药副本。
      */
     private static boolean fireUnifiedPatternCard(ItemStack weapon, ItemStack ammo, ServerPlayer player) {
+        // SpellCardItem.use 在符卡耐久耗尽后会改扣 BattleResource.POWER。作为弓弩弹药时不走 Power：
+        // 三次耐久用完后直接拒绝，提示玩家修复符卡（与它自己的 exhausted 文案一致）。
+        if (!player.isCreative() && ammo.getMaxDamage() > 0
+                && ammo.getDamageValue() >= ammo.getMaxDamage()) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "item.danmaku_unified.spell_card.exhausted"), true);
+            return false;
+        }
         ItemStack original = player.getMainHandItem();
         ItemStack afterUse = ammo;
         boolean ok;
@@ -380,46 +405,62 @@ public final class KogasaAmmoService {
     }
 
     private static boolean isYhSpellItem(Item item) {
-        return isUnifiedSpell(item);
+        // 旧妖归是 ISpellItem/castSpell，新妖归与 unified 魔改是 isUnifiedSpell。
+        return isUnifiedSpell(item) || implementsSpell(item);
     }
 
     /**
-     * 读取 danmaku_api SpellItem / CustomSpellItem（含 danmaku_unified 的委托符卡）内部的
-     * 法术 Supplier，并通过 danmaku_api 的 SpellContainer 释放。
-     *
-     * <p>和 danmaku_unified 自己的 IssBridge.castYhItem 相同：SpellItem 取 private spell 字段，
-     * CustomSpellItem 取 private def 字段后调用 createInstance；DelegatingSpellItem 先解析回
-     * 它委托的原始物品。这样不依赖旧 youkaishomecoming 的 castSpell 反射入口。
+     * 从符卡物品的实例字段提取 ItemSpell 的 Supplier。
+     * danmaku_api（新妖归）和旧妖归的字段布局相同：SpellItem 是 spell，CustomSpellItem 是 def。
      */
-    private static Supplier<?> unifiedSpellSupplier(Item item) {
+    private static Supplier<?> readSpellSupplier(Item item) {
         try {
-            String name = item.getClass().getName();
-            if (name.equals(UNIFIED_DELEGATING)) {
-                Object delegate = item.getClass().getMethod("delegateItem").invoke(item);
-                return delegate instanceof Item original ? unifiedSpellSupplier(original) : null;
-            }
-            if (name.equals(API_SPELL)) {
-                Field field = Class.forName(API_SPELL).getDeclaredField("spell");
-                field.setAccessible(true);
-                Object value = field.get(item);
-                return value instanceof Supplier<?> supplier ? supplier : null;
-            }
-            if (name.equals(API_CUSTOM_SPELL)) {
-                Field field = Class.forName(API_CUSTOM_SPELL).getDeclaredField("def");
-                field.setAccessible(true);
-                Object data = field.get(item);
-                Method create = data.getClass().getMethod("createInstance");
-                return () -> {
-                    try {
-                        return create.invoke(data);
-                    } catch (ReflectiveOperationException e) {
-                        throw new RuntimeException(e);
+            for (Class<?> type = item.getClass(); type != null; type = type.getSuperclass()) {
+                try {
+                    Field field = type.getDeclaredField("spell");
+                    field.setAccessible(true);
+                    Object value = field.get(item);
+                    if (value instanceof Supplier<?> supplier) return supplier;
+                } catch (NoSuchFieldException ignored) {
+                }
+                try {
+                    Field field = type.getDeclaredField("def");
+                    field.setAccessible(true);
+                    Object data = field.get(item);
+                    if (data != null) {
+                        Method create = data.getClass().getMethod("createInstance");
+                        return () -> {
+                            try {
+                                return create.invoke(data);
+                            } catch (ReflectiveOperationException e) {
+                                throw new RuntimeException(e);
+                            }
+                        };
                     }
-                };
+                } catch (NoSuchFieldException ignored) {
+                }
             }
         } catch (ReflectiveOperationException | RuntimeException ignored) {
         }
         return null;
+    }
+
+    /**
+     * 新妖归 danmaku_api 与 unified 魔改的委托符卡。
+     * DelegatingSpellItem 自己继承 SpellItem 的 spell 字段是占位（返回 null），必须先拆回 delegate。
+     */
+    private static Supplier<?> unifiedSpellSupplier(Item item) {
+        if (hasClassInHierarchy(item.getClass(), UNIFIED_DELEGATING)) {
+            try {
+                Object delegate = item.getClass().getMethod("delegateItem").invoke(item);
+                if (delegate instanceof Item original && original != item) {
+                    return unifiedSpellSupplier(original);
+                }
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+            }
+            return null;
+        }
+        return readSpellSupplier(item);
     }
 
     private static boolean castUnifiedSpell(ItemStack ammo, ServerPlayer player,
@@ -437,13 +478,44 @@ public final class KogasaAmmoService {
         }
     }
 
+    /** 旧妖归（youkaishomecoming 旧命名空间）：它自己的 castSpell，不消耗 Power。 */
+    private static boolean castLegacyYhSpell(ItemStack ammo, ServerPlayer player) {
+        try {
+            Method method = ammo.getItem().getClass().getMethod("castSpell",
+                    ItemStack.class, net.minecraft.world.entity.player.Player.class,
+                    boolean.class, boolean.class);
+            Object result = method.invoke(ammo.getItem(), ammo, player, false, false);
+            return !(result instanceof Boolean b) || b;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** 旧妖归（youkaishomecoming 旧命名空间）的命中后指定目标释放。 */
+    private static boolean castLegacyYhAtTarget(ItemStack ammo, ServerPlayer player,
+                                                net.minecraft.world.entity.LivingEntity target) {
+        try {
+            Supplier<?> supplier = readSpellSupplier(ammo.getItem());
+            if (supplier == null) return false;
+            Class.forName("dev.xkmc.youkaishomecoming.content.spell.item.SpellContainer")
+                    .getMethod("castSpell", ServerPlayer.class, Supplier.class,
+                            net.minecraft.world.entity.LivingEntity.class)
+                    .invoke(null, player, supplier, target);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
+        }
+    }
+
     private static boolean castYhSpell(ItemStack ammo, ServerPlayer player) {
-        return castUnifiedSpell(ammo, player, null);
+        if (isUnifiedSpell(ammo.getItem())) return castUnifiedSpell(ammo, player, null);
+        return castLegacyYhSpell(ammo, player);
     }
 
     private static boolean castYhAtTarget(ItemStack ammo, ServerPlayer player,
                                           net.minecraft.world.entity.LivingEntity target) {
-        return castUnifiedSpell(ammo, player, target);
+        if (isUnifiedSpell(ammo.getItem())) return castUnifiedSpell(ammo, player, target);
+        return castLegacyYhAtTarget(ammo, player, target);
     }
 
     private static boolean castSpellAmmo(ItemStack ammo, ServerPlayer player) {
@@ -452,6 +524,7 @@ public final class KogasaAmmoService {
             if (isGoetyFocus(ammo.getItem())) return castGoety(ammo, player);
             if (isArsSpell(ammo.getItem())) return castArs(ammo, player);
             if (isUnifiedSpell(ammo.getItem())) return castUnifiedSpell(ammo, player, null);
+            if (implementsSpell(ammo.getItem())) return castLegacyYhSpell(ammo, player);
             return false;
         } catch (ReflectiveOperationException | RuntimeException e) {
             return false;

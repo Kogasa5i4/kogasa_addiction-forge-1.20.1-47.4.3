@@ -2,6 +2,7 @@ package net.kogasachan.kogasa_addiction.event.client;
 
 import net.kogasachan.kogasa_addiction.Config;
 import net.kogasachan.kogasa_addiction.client.KeyInit;
+import net.kogasachan.kogasa_addiction.event.common.KogasaGrowthHandler;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentData;
 import net.kogasachan.kogasa_addiction.util.KogasaNumberFormatHelper;
 import net.kogasachan.kogasa_addiction.util.ModConfigCache;
@@ -46,7 +47,8 @@ public final class KogasaTooltipGrowth {
         // 成长附魔进度
         int grantedEnchants = KogasaEquipmentData.getGrowthEnchantsGranted(stack);
         int maxEnchants = ClientConfigCache.get(Config.MAX_GROWTH_ENCHANTS);
-        if (ClientConfigCache.get(Config.ENABLE_GROWTH_ENCHANT) && maxEnchants > 0) {
+        if (ClientConfigCache.get(Config.ENABLE_GROWTH_ENCHANT) && maxEnchants > 0
+                && KogasaGrowthHandler.supportsGrowthEnchantment(stack)) {
             tooltip.add(Component.translatable(
                             "tooltip.kogasa_addiction.growth_enchant", grantedEnchants, maxEnchants)
                     .withStyle(ChatFormatting.LIGHT_PURPLE));

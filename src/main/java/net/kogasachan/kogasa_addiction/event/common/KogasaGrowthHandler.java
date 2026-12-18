@@ -37,9 +37,43 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 @Mod.EventBusSubscriber(modid = KogasaAddiction.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class KogasaGrowthHandler {
+
+    /**
+     * 外部装备的成长附魔支持判定。任意 predicate 返回 false 时，
+     * 该装备不参与成长附魔的阈值结算，也不显示成长附魔进度。
+     * 用 predicate 而不是写死物品类型，方便附属模组声明自己物品的适用范围。
+     */
+    private static final List<Predicate<ItemStack>> GROWTH_ENCHANT_SUPPORT_PREDICATES = new ArrayList<>();
+
+    public static void registerGrowthEnchantPredicate(Predicate<ItemStack> predicate) {
+        GROWTH_ENCHANT_SUPPORT_PREDICATES.add(predicate);
+    }
+
+    /**
+     * 默认支持；所有当前可放入 Curios 槽位的饰品都不参与成长附魔，
+     * 外部注册的 predicate 也可以再排除不适用成长附魔的物品。
+     * 判定异常时按不支持处理，避免破坏装备成长或 tooltip。
+     */
+    public static boolean supportsGrowthEnchantment(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return false;
+        try {
+            if (KogasaCuriosHelper.isCurio(stack)) return false;
+        } catch (RuntimeException ignored) {
+            return false;
+        }
+        for (Predicate<ItemStack> predicate : GROWTH_ENCHANT_SUPPORT_PREDICATES) {
+            try {
+                if (!predicate.test(stack)) return false;
+            } catch (RuntimeException ignored) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /**
      * 配置重载后由 KogasaConfigEvents 调用；现在列表直接读配置，无需清缓存。
@@ -185,6 +219,7 @@ public class KogasaGrowthHandler {
      */
     public static void checkGrowthEnchant(ItemStack stack, Player player) {
         if (!Config.ENABLE_GROWTH_ENCHANT.get()) return;
+        if (!supportsGrowthEnchantment(stack)) return;
 
         double growth = KogasaEquipmentData.getGrowth(stack);
         double perEnchant = Config.GROWTH_PER_ENCHANT.get();

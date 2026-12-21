@@ -628,5 +628,9 @@
   "screen.kogasa_addiction.details.title": "装备详情",
   "screen.kogasa_addiction.details.not_kogasa": "这不是本模组装备，没有可显示的成长数据。",
   "screen.kogasa_addiction.details.durability": "耐久：%s / %s",
-  "screen.kogasa_addiction.details.hint": "滚轮滚动 · 按 %s 或 ESC 关闭"
+  "screen.kogasa_addiction.details.hint": "滚轮滚动 · 按 %s 或 ESC 关闭",
+  "item.kogasa_addiction.upgrade_orb": "升级宝珠",
+  "item.kogasa_addiction.upgrade_orb.named": "%s升级宝珠",
+  "tooltip.kogasa_addiction.upgrade_orb.effect": "强化属性：%s +%s",
+  "itemGroup.kogasa_addiction.upgrade_orbs": "升级宝珠"
 }

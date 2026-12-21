@@ -628,5 +628,9 @@
   "screen.kogasa_addiction.details.title": "Equipment Details",
   "screen.kogasa_addiction.details.not_kogasa": "This is not a Kogasa Addiction item, so there is no growth data to show.",
   "screen.kogasa_addiction.details.durability": "Durability: %s / %s",
-  "screen.kogasa_addiction.details.hint": "Scroll to move · press %s or ESC to close"
+  "screen.kogasa_addiction.details.hint": "Scroll to move · press %s or ESC to close",
+  "item.kogasa_addiction.upgrade_orb": "Upgrade Orb",
+  "item.kogasa_addiction.upgrade_orb.named": "%s Upgrade Orb",
+  "tooltip.kogasa_addiction.upgrade_orb.effect": "Equipment attribute: %s +%s",
+  "itemGroup.kogasa_addiction.upgrade_orbs": "Upgrade Orbs"
 }

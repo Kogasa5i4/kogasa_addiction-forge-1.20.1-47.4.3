@@ -4,6 +4,7 @@ import com.google.common.collect.Multimap;
 import net.kogasachan.kogasa_addiction.util.KogasaAttributeGrowth;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentData;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentHelper;
+import net.kogasachan.kogasa_addiction.util.KogasaOrbs;
 import net.kogasachan.kogasa_addiction_compat.KogasaCompatAddon;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -133,6 +134,10 @@ public final class CompatAttributeHandler {
                 net.minecraft.resources.ResourceLocation.withDefaultNamespace("generic.attack_damage")));
         applyAbsorbedMultipliers(event, stack, java.util.Set.of(
                 net.minecraft.resources.ResourceLocation.withDefaultNamespace("generic.attack_damage")));
+
+        // 宝珠必须在 extras/multipliers 之后追加：applyAbsorbedExtras 对非 legacy 属性会
+        // removeAttribute 重建 ADDITION，放到前面会把宝珠的 MULTIPLY_TOTAL 一并清掉。
+        KogasaOrbs.appendAttributeModifiers(stack, event::addModifier);
     }
 
     /**
@@ -275,6 +280,9 @@ public final class CompatAttributeHandler {
         }
         applyAbsorbedMultipliers(event, stack, java.util.Set.of(
                 net.minecraft.resources.ResourceLocation.withDefaultNamespace("generic.armor")));
+
+        // 宝珠独立于吸收属性，放在护甲 overlay 所有重建之后，保留为 MULTIPLY_TOTAL。
+        KogasaOrbs.appendAttributeModifiers(stack, event::addModifier);
     }
 
     private static void addTotal(ItemAttributeModifierEvent event, Attribute attribute,

@@ -49,6 +49,11 @@ public class ModItems {
             "kogasa_manual",
             () -> new KogasaManualItem(new Item.Properties().fireResistant().stacksTo(1).rarity(Rarity.RARE)));
 
+    // 升级宝珠（一个物品，词条在物品 NBT 中，随机属性/稀有度/数值由战利品或创造栏决定）
+    public static final RegistryObject<Item> UPGRADE_ORB = ITEMS.register(
+            "upgrade_orb",
+            () -> new KogasaOrbItem(new Item.Properties().stacksTo(64)));
+
     // 工具/武器
     public static final RegistryObject<Item> KOGASA_SWORD = ITEMS.register(
             "kogasa_sword",

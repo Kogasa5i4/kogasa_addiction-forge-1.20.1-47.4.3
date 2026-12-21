@@ -3,6 +3,7 @@ package net.kogasachan.kogasa_addiction_compat.compat;
 import com.google.common.collect.Multimap;
 import net.kogasachan.kogasa_addiction.util.KogasaAttributeGrowth;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentData;
+import net.kogasachan.kogasa_addiction.util.KogasaOrbs;
 import net.kogasachan.kogasa_addiction_compat.KogasaCompatAddon;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -92,6 +93,10 @@ public final class CompatCurioAttributeHandler {
                     entry.uuid(), "Kogasa absorbed multiplier " + entry.attribute(),
                     amount, entry.operation()));
         }
+
+        // 宝珠只在 Curios 法术书槽生效，不经过主手 EquipmentSlot 的属性入口；
+        // 与主模组一样在吸收属性之后作为 MULTIPLY_TOTAL 追加。
+        KogasaOrbs.appendAttributeModifiers(stack, event::addModifier);
     }
 
     private static void removeAdditions(CurioAttributeModifierEvent event, Attribute attribute) {

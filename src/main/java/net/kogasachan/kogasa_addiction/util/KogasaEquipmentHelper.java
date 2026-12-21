@@ -317,6 +317,10 @@ public class KogasaEquipmentHelper {
                     entry.amount() * KogasaAttributeGrowth.multiplier(stack, entry.attribute()),
                     entry.operation()));
         }
+
+        // 升级宝珠独立于吸收数据：与强化、成长、新闻倍率继续乘算，且不受这里的
+        // 基础攻击/护甲/攻速上限公式阻断，所以放在最后统一附加 MULTIPLY_TOTAL。
+        KogasaOrbs.appendAttributeModifiers(stack, (attribute, modifier) -> builder.put(attribute, modifier));
     }
 
     /**

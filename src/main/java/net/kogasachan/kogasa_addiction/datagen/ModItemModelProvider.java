@@ -72,6 +72,9 @@ public class ModItemModelProvider extends ItemModelProvider {
 
         // 7. 手册
         basicItem(ModItems.KOGASA_MANUAL.get());
+
+        // 8. 升级宝珠（白色绿宝石底图，颜色由客户端 ItemColor 注册动态着色）
+        basicItem(ModItems.UPGRADE_ORB.get());
     }
 
     // ==================== 弓 ====================

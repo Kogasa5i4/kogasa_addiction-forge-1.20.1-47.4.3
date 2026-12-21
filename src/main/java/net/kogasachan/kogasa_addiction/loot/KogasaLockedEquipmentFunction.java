@@ -8,7 +8,6 @@ import net.kogasachan.kogasa_addiction.ability.KogasaAbility;
 import net.kogasachan.kogasa_addiction.ability.KogasaAbilityData;
 import net.kogasachan.kogasa_addiction.item.ModItems;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentData;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -16,7 +15,6 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
-import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.NotNull;
 
@@ -43,12 +41,8 @@ import java.util.function.Predicate;
  */
 public class KogasaLockedEquipmentFunction implements LootItemFunction {
 
-    public static final DeferredRegister<LootItemFunctionType> LOOT_FUNCTION_TYPES =
-            DeferredRegister.create(Registries.LOOT_FUNCTION_TYPE, KogasaAddiction.MODID);
-
-    public static final RegistryObject<LootItemFunctionType> TYPE =
-            LOOT_FUNCTION_TYPES.register("locked_equipment",
-                    () -> new LootItemFunctionType(new Serializer()));
+    /** 兼容旧引用；类型统一注册在 {@link ModLootFunctions#LOOT_FUNCTION_TYPES}。 */
+    public static final RegistryObject<LootItemFunctionType> TYPE = ModLootFunctions.LOCKED_EQUIPMENT;
 
     /**
      * 可开出的装备池（不含锭/箭/损坏飞刀等非正装）。

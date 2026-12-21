@@ -9,7 +9,11 @@ import java.util.*;
 
 public class KogasaEquipmentData {
 
-    private static final String ROOT = "KogasaEquipment";
+    public static final String ROOT = "KogasaEquipment";
+    /**
+     * 已装备的升级宝珠列表。数值不在 Absorbed* 系列里，独立存储以便附属识别和移除。
+     */
+    public static final String UPGRADE_ORBS = "UpgradeOrbs";
     private static final String REINFORCEMENTS = "Reinforcements";
     private static final String USED_MATERIALS = "UsedMaterials";
     private static final String GROWTH = "Growth";
@@ -285,7 +289,7 @@ public class KogasaEquipmentData {
     }
 
     /**
-     * 清除强化相关数据（强化次数 / 已吸收材料 / 吸收值 / 拉弓速度），
+     * 清除强化相关数据（强化次数 / 已吸收材料 / 吸收值 / 拉弓速度 / 升级宝珠），
      * 保留成长值与成长附魔计数。对应铁砧里的水桶清除。
      */
     public static void clearReinforcementData(ItemStack stack) {
@@ -301,6 +305,7 @@ public class KogasaEquipmentData {
         tag.remove(ABSORBED_ATTRIBUTE_MULTIPLIERS);
         tag.remove(ABSORBED_MULTIPLIER_ENTRIES);
         tag.remove(DRAW_SPEED_VALUE);
+        tag.remove(UPGRADE_ORBS);
 
         if (isEmptyIgnoringVersion(tag)) {
             root.remove(ROOT);

@@ -86,6 +86,12 @@ public class KogasaAnvilHandler {
         if (!net.kogasachan.kogasa_addiction.util.KogasaEquipmentHelper.isKogasaEquipment(left)) return;
         if (right.isEmpty()) return;
 
+        // ========== 分支 0：升级宝珠 ==========
+        if (KogasaOrbs.isOrb(right)) {
+            handleOrbInfusion(event, left, right);
+            return;
+        }
+
         // ========== 分支 1：桶清除（独立模块：水桶清强化 / 奶桶清能力） ==========
         if (right.is(Items.WATER_BUCKET) || right.is(Items.MILK_BUCKET)) {
             handleBucketClearing(event, left, right);
@@ -181,7 +187,8 @@ public class KogasaAnvilHandler {
             hasData = KogasaEquipmentData.getReinforcements(left) > 0
                     || !KogasaEquipmentData.getUsedMaterials(left).isEmpty()
                     || KogasaEquipmentData.getAbsorbedValue(left) != 0.0D
-                    || KogasaEquipmentData.getDrawSpeedValue(left) != 0.0D;
+                    || KogasaEquipmentData.getDrawSpeedValue(left) != 0.0D
+                    || KogasaOrbs.hasAppliedOrbs(left);
         } else {
             hasData = KogasaAbilityData.hasData(left);
         }
@@ -221,6 +228,35 @@ public class KogasaAnvilHandler {
 
         event.setOutput(result);
         event.setCost(Config.SEAL_COST.get());
+        event.setMaterialCost(1);
+    }
+
+    /**
+     * 升级宝珠：装备 + 宝珠 → 写入一条 MULTIPLY_TOTAL 词条并占用一次强化次数。
+     * 不写入已用材料（同种宝珠可以重复吸收），也不走普通装备的吸收计算。
+     */
+    private static void handleOrbInfusion(AnvilUpdateEvent event, ItemStack left, ItemStack right) {
+        KogasaOrbs.OrbData orb = KogasaOrbs.readOrb(right).orElse(null);
+        if (orb == null) return;
+
+        int re = KogasaEquipmentData.getReinforcements(left);
+        int maxRe = KogasaEquipmentHelper.getEffectiveMaxReinforcements(left);
+        if (re >= maxRe) {
+            event.setOutput(ItemStack.EMPTY);
+            event.setCost(0);
+            return;
+        }
+
+        ItemStack result = left.copy();
+        if (KogasaOrbs.applyOrb(result, orb) == null) {
+            event.setOutput(ItemStack.EMPTY);
+            event.setCost(0);
+            return;
+        }
+        KogasaEquipmentData.setReinforcements(result, re + 1);
+
+        event.setOutput(result);
+        event.setCost(Config.REINFORCEMENT_COST.get());
         event.setMaterialCost(1);
     }
 

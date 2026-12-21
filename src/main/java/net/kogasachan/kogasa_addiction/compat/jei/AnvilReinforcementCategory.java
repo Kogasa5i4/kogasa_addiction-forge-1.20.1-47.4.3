@@ -73,6 +73,9 @@ public class AnvilReinforcementCategory implements IRecipeCategory<AnvilReinforc
                         case REINFORCEMENT -> tooltip.add(Component.translatable(
                                         "jei.kogasa_addiction.hint.reinforcement")
                                 .withStyle(ChatFormatting.GOLD));
+                        case UPGRADE_ORB -> tooltip.add(Component.translatable(
+                                        "jei.kogasa_addiction.hint.upgrade_orb")
+                                .withStyle(ChatFormatting.GOLD));
                         case AMMO -> tooltip.add(Component.translatable(
                                         "jei.kogasa_addiction.hint.ammo")
                                 .withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -141,6 +144,7 @@ public class AnvilReinforcementCategory implements IRecipeCategory<AnvilReinforc
         int cost = switch (recipe.kind()) {
             case ABILITY -> Config.ABILITY_INFUSION_COST.get();
             case REINFORCEMENT -> Config.REINFORCEMENT_COST.get();
+            case UPGRADE_ORB -> Config.REINFORCEMENT_COST.get();
             case AMMO, AMMO_YH, AMMO_YH_CUSTOM, AMMO_SPELL -> Config.AMMO_INFUSION_COST.get();
             case REPAIR -> Config.SAKUYA_KNIFE_REPAIR_COST.get();
             case CLEAR -> Config.CLEAR_COST.get();

@@ -19,10 +19,12 @@ import net.kogasachan.kogasa_addiction.item.kind.KogasaEquipmentKind;
 import net.kogasachan.kogasa_addiction.item.kind.KogasaEquipmentKinds;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentData;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentHelper;
+import net.kogasachan.kogasa_addiction.util.KogasaOrbs;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -196,6 +198,32 @@ public class KogasaJEIPlugin implements IModPlugin {
      * 一页 JEI 里合并展示的一组装备：共享同样的强化材料标签。
      */
     private record EquipmentGroup(List<Item> items, List<TagKey<Item>> tags) {
+    }
+
+    /**
+     * 升级宝珠：以一把剑为代表，列出全部可用属性 × 四种稀有度的最高档宝珠，
+     * 材料与输出一一对应。提示文案说明可作用于任意可强化装备。
+     */
+    private static void registerUpgradeOrbRecipe(List<AnvilReinforcementRecipe> recipes) {
+        ItemStack sampleEquipment = new ItemStack(ModItems.KOGASA_SWORD.get());
+        List<ItemStack> materials = new ArrayList<>();
+        List<ItemStack> outputs = new ArrayList<>();
+        for (Attribute attribute : KogasaOrbs.getEligibleAttributes()) {
+            ResourceLocation attributeId = ForgeRegistries.ATTRIBUTES.getKey(attribute);
+            if (attributeId == null) continue;
+            for (KogasaOrbs.Rarity rarity : KogasaOrbs.Rarity.values()) {
+                KogasaOrbs.OrbData orb = new KogasaOrbs.OrbData(attributeId, rarity,
+                        rarity.maxPercentValue(), new CompoundTag());
+                ItemStack output = sampleEquipment.copy();
+                if (KogasaOrbs.applyOrb(output, orb) == null) continue;
+                KogasaEquipmentData.setReinforcements(output, 1);
+                materials.add(KogasaOrbs.makeOrbStack(orb));
+                outputs.add(output);
+            }
+        }
+        if (materials.isEmpty()) return;
+        recipes.add(new AnvilReinforcementRecipe(
+                List.of(sampleEquipment), materials, outputs, RecipeKind.UPGRADE_ORB));
     }
 
     /**
@@ -421,6 +449,7 @@ public class KogasaJEIPlugin implements IModPlugin {
         List<AnvilReinforcementRecipe> recipes = new ArrayList<>();
         registerAbilityRecipes(recipes);
         registerReinforcementRecipes(recipes);
+        registerUpgradeOrbRecipe(recipes);
         registerAmmoRecipes(recipes);
         registerRepairRecipe(recipes);
         registerClearRecipe(recipes);

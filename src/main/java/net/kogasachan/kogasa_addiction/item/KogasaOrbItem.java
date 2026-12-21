@@ -58,11 +58,16 @@ public class KogasaOrbItem extends Item {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         KogasaOrbs.readOrb(stack).ifPresent(orb -> {
-            if (orb.attribute() == null) return;
-            tooltip.add(Component.translatable(
-                            "tooltip.kogasa_addiction.upgrade_orb.effect",
-                            KogasaOrbs.getAttributeName(orb.attribute()),
-                            KogasaOrbs.formatPercent(orb.percent()) + "%")
+            if (orb.attribute() != null) {
+                tooltip.add(Component.translatable(
+                                "tooltip.kogasa_addiction.upgrade_orb.effect",
+                                KogasaOrbs.getAttributeName(orb.attribute()),
+                                KogasaOrbs.formatPercent(orb.percent()) + "%")
+                        .withStyle(ChatFormatting.GRAY));
+            }
+            tooltip.add(Component.translatable("tooltip.kogasa_addiction.upgrade_orb.obtain")
+                    .withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.kogasa_addiction.upgrade_orb.use")
                     .withStyle(ChatFormatting.GRAY));
         });
     }

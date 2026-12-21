@@ -1,0 +1,32 @@
+{
+  "name": "book.kogasa_addiction.entry.upgrade_orb.name",
+  "category": "kogasa_addiction:growth",
+  "icon": "kogasa_addiction:upgrade_orb",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kogasa_addiction.entry.upgrade_orb.page1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kogasa_addiction.entry.upgrade_orb.page2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kogasa_addiction.entry.upgrade_orb.page3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kogasa_addiction.entry.upgrade_orb.page4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kogasa_addiction.entry.upgrade_orb.page5"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kogasa_addiction.entry.upgrade_orb.page6"
+    }
+  ]
+}

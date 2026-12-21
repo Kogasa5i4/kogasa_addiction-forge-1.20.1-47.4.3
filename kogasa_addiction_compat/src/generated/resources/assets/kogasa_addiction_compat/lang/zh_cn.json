@@ -29,5 +29,7 @@
   "book.kogasa_addiction_compat.entry.blank_equipment.page2": "合成：$(br)$(li)空白之枪 = 格洛克 17 + 小伞锭$(li)空白之刀 = 无铭「无名」 + 小伞锭$(li)空白之杖 = 长者手杖 + 小伞锭$(li)空白之书 = 初学者日志 + 小伞锭$(br2)配方中的目标物品会显示 NBT，但匹配时不要求 NBT 完全一致。对应模组未加载时，物品与配方都不会注册。",
   "book.kogasa_addiction_compat.entry.blank_equipment.page3": "空白装备直接继承对应 mod 的真实物品类，属于本模组原生装备，因而会正常获得 TaCZ / SlashBlade / Iron's Spells 的模型、渲染器与使用逻辑。它们也实现 IKogasaEquipment，原生属性与吸收/成长带来的属性会统一合并到同一套属性行。",
   "block.kogasa_addiction_compat.ancient_debris_mimic": "远古残骸",
-  "item.kogasa_addiction_compat.ancient_debris_mimic": "远古残骸（？）"
+  "item.kogasa_addiction_compat.ancient_debris_mimic": "远古残骸（？）",
+  "tooltip.kogasa_addiction_compat.potion_orb.trigger": "攻击时赋予受击者，挖掘方块后赋予自己；作为盔甲穿戴时，效果剩余不足 10 秒会消耗耐久续满",
+  "tooltip.kogasa_addiction_compat.potion_orb.cost": "每次触发按效果的持续秒数 / 10 消耗耐久（不足 1 点按 1 点计）"
 }

@@ -51,6 +51,8 @@ public class ModLanguageProvider extends LanguageProvider {
             add("book.kogasa_addiction_compat.entry.rainbow_crystal.name", "彩虹矿石与彩虹水晶");
             add("book.kogasa_addiction_compat.entry.rainbow_crystal.page1", "彩虹矿石只在高空生成（Y 坐标 128 以上），外观和生成方式参考铁矿石，挖掘需要石镐或更好。破坏后用精准采集会掉落矿石本体，否则掉落 1 个彩虹水晶。");
             add("book.kogasa_addiction_compat.entry.rainbow_crystal.page2", "把彩虹水晶丢进$(6)熔岩$(0)或$(6)熔岩炼药锅$(0)，会按配置概率（默认 100%%）转化为随机一种能力锭。$(br2)转化概率与开关在 $(6)rainbow$(0) 配置段里。");
+            add("tooltip.kogasa_addiction_compat.potion_orb.trigger", "攻击时赋予受击者，挖掘方块后赋予自己；作为盔甲穿戴时，效果剩余不足 10 秒会消耗耐久续满");
+            add("tooltip.kogasa_addiction_compat.potion_orb.cost", "每次触发按效果的持续秒数 / 10 消耗耐久（不足 1 点按 1 点计）");
         } else {
             add("item.kogasa_addiction_compat.rainbow_crystal", "Rainbow Crystal");
             add("item.kogasa_addiction_compat.equipment_blueprint", "Blank Equipment Blueprint");
@@ -83,6 +85,8 @@ public class ModLanguageProvider extends LanguageProvider {
             add("book.kogasa_addiction_compat.entry.rainbow_crystal.name", "Rainbow Ore & Crystal");
             add("book.kogasa_addiction_compat.entry.rainbow_crystal.page1", "Rainbow ore only generates high up (above Y 128), following iron ore's style, and needs a stone pickaxe or better. Without silk touch it drops 1 rainbow crystal.");
             add("book.kogasa_addiction_compat.entry.rainbow_crystal.page2", "Drop a rainbow crystal into $(6)lava$(0) or a $(6)lava cauldron$(0) to convert it into a random ability ingot, with a configurable chance (100%% by default).$(br2)See the $(6)rainbow$(0) config section.");
+            add("tooltip.kogasa_addiction_compat.potion_orb.trigger", "On hit: applied to the target. After mining a block: applied to yourself. On worn armor: consumes durability to refresh the effect when under 10 seconds.");
+            add("tooltip.kogasa_addiction_compat.potion_orb.cost", "Each trigger consumes durability equal to the effect's duration in seconds / 10 (minimum 1)");
         }
     }
 }

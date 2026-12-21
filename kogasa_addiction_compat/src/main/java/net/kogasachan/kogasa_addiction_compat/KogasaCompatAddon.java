@@ -2,6 +2,7 @@ package net.kogasachan.kogasa_addiction_compat;
 
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentHelper;
 import net.kogasachan.kogasa_addiction_compat.compat.*;
+import net.kogasachan.kogasa_addiction_compat.compat.recipe.CompatRecipes;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -55,6 +56,7 @@ public final class KogasaCompatAddon {
                 "compat", CompatConfig.SPEC, CompatConfigEntries::values);
 
         CompatRegistry.register(modBus);
+        CompatRecipes.register(modBus);
         BlankEquipmentItems.register(modBus);
         context.registerConfig(ModConfig.Type.COMMON, CompatConfig.SPEC,
                 "kogasa_addiction_compat-common-" + CompatConfig.CONFIG_VERSION + ".toml");

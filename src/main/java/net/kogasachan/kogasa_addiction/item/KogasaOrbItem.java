@@ -43,6 +43,15 @@ public class KogasaOrbItem extends Item {
         return true;
     }
 
+    /**
+     * Let the grindstone accept upgrade orbs. The actual orb-to-crystal conversion is handled
+     * by the compatibility addon's grindstone event handler.
+     */
+    @Override
+    public boolean canGrindstoneRepair(ItemStack stack) {
+        return true;
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);

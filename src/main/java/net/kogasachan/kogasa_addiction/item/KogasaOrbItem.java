@@ -14,8 +14,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * 升级宝珠：一个物品承载随机属性词条。名字由属性本地化名 +“升级宝珠”组成，
- * 名字颜色跟随稀有度；实际图标由 {@link #getColor} 按属性注册 ID 着色。
+ * 升级宝珠：一个物品承载随机属性词条，也可以是不带属性、只携带附属效果的“药水宝珠”。
+ * 有属性时名字由属性本地化名 +“升级宝珠”组成，名字颜色跟随稀有度；
+ * 实际图标由 {@link #getColor} 按属性注册 ID 着色，效果宝珠回退为默认名称和白色。
  */
 public class KogasaOrbItem extends Item {
 
@@ -26,6 +27,7 @@ public class KogasaOrbItem extends Item {
     @Override
     public @NotNull Component getName(@NotNull ItemStack stack) {
         return KogasaOrbs.readOrb(stack)
+                .filter(orb -> orb.attribute() != null)
                 .<Component>map(orb -> Component.translatable(
                         "item.kogasa_addiction.upgrade_orb.named", KogasaOrbs.getAttributeName(orb.attribute())))
                 .orElseGet(() -> Component.translatable(this.getDescriptionId(stack)));
@@ -55,11 +57,14 @@ public class KogasaOrbItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
-        KogasaOrbs.readOrb(stack).ifPresent(orb -> tooltip.add(Component.translatable(
-                        "tooltip.kogasa_addiction.upgrade_orb.effect",
-                        KogasaOrbs.getAttributeName(orb.attribute()),
-                        KogasaOrbs.formatPercent(orb.percent()) + "%")
-                .withStyle(ChatFormatting.GRAY)));
+        KogasaOrbs.readOrb(stack).ifPresent(orb -> {
+            if (orb.attribute() == null) return;
+            tooltip.add(Component.translatable(
+                            "tooltip.kogasa_addiction.upgrade_orb.effect",
+                            KogasaOrbs.getAttributeName(orb.attribute()),
+                            KogasaOrbs.formatPercent(orb.percent()) + "%")
+                    .withStyle(ChatFormatting.GRAY));
+        });
     }
 
     /**
@@ -69,6 +74,7 @@ public class KogasaOrbItem extends Item {
     public int getColor(ItemStack stack, int tintIndex) {
         if (tintIndex != 0) return -1;
         return KogasaOrbs.readOrb(stack)
+                .filter(orb -> orb.attribute() != null)
                 .map(orb -> KogasaOrbs.colorFor(orb.attribute()))
                 .orElse(0xFFFFFF);
     }

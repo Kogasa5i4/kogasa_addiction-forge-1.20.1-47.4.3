@@ -632,5 +632,7 @@
   "item.kogasa_addiction.upgrade_orb": "升级宝珠",
   "item.kogasa_addiction.upgrade_orb.named": "%s升级宝珠",
   "tooltip.kogasa_addiction.upgrade_orb.effect": "强化属性：%s +%s",
+  "tooltip.kogasa_addiction.orbs.header": "宝珠效果：",
+  "tooltip.kogasa_addiction.orbs.attribute": "  · %1$s +%2$s",
   "itemGroup.kogasa_addiction.upgrade_orbs": "升级宝珠"
 }

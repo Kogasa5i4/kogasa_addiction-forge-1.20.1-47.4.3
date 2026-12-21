@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -40,11 +41,15 @@ import java.util.UUID;
  * {@link #getAppliedOrbs(ItemStack)}、{@link #removeOrb(ItemStack, UUID)}、
  * {@link #removeAllOrbs(ItemStack)}、{@link #readOrb(ItemStack)} 与
  * {@link #applyOrb(ItemStack, OrbData)}。{@link OrbData#extra()} 是原样保存/复制的
- * 扩展标签，本轮不解释其内容，后续药水效果等联动可以放进这里。
+ * 扩展标签；主模组会读取其中的 {@link #NBT_POTION_EFFECTS 药水效果} 用于 tooltip 展示，
+ * 药水效果的生成与触发由兼容附属实现。
  */
 public final class KogasaOrbs {
 
     public static final String ITEM_ROOT = "KogasaOrb";
+
+    /** {@code KogasaOrb.Extra} 内的药水效果列表；由附属写入，主模组用于 tooltip 展示。 */
+    public static final String NBT_POTION_EFFECTS = "PotionEffects";
 
     private static final String NBT_ATTRIBUTE = "Attribute";
     private static final String NBT_RARITY = "Rarity";
@@ -117,20 +122,24 @@ public final class KogasaOrbs {
     }
 
     /**
-     * 一条宝珠词条。{@code percent} 是小数形式（2.5% = 0.025），
+     * 一条宝珠词条。{@code attribute} 为 null 表示仅携带附属效果、不提供属性加成的宝珠，
+     * 此时 {@code percent} 必须为 0；{@code percent} 是小数形式（2.5% = 0.025），
      * {@code extra} 预留给附属效果，构造/读取时会复制。
      */
-    public record OrbData(ResourceLocation attribute, Rarity rarity, double percent, CompoundTag extra) {
+    public record OrbData(@Nullable ResourceLocation attribute, Rarity rarity, double percent, CompoundTag extra) {
         public OrbData {
-            Objects.requireNonNull(attribute, "attribute");
             Objects.requireNonNull(rarity, "rarity");
-            if (!Double.isFinite(percent) || percent <= 0.0D) {
+            if (attribute == null) {
+                if (percent != 0.0D) {
+                    throw new IllegalArgumentException("percent must be 0 without attribute, got " + percent);
+                }
+            } else if (!Double.isFinite(percent) || percent <= 0.0D) {
                 throw new IllegalArgumentException("percent must be > 0, got " + percent);
             }
             extra = extra == null ? new CompoundTag() : extra.copy();
         }
 
-        public OrbData(ResourceLocation attribute, Rarity rarity, double percent) {
+        public OrbData(@Nullable ResourceLocation attribute, Rarity rarity, double percent) {
             this(attribute, rarity, percent, new CompoundTag());
         }
     }
@@ -158,20 +167,33 @@ public final class KogasaOrbs {
      */
     public static Optional<OrbData> readOrbData(CompoundTag tag) {
         if (tag == null || tag.isEmpty()) return Optional.empty();
-        String rawAttribute = tag.getString(NBT_ATTRIBUTE);
-        if (rawAttribute.isEmpty()) return Optional.empty();
-        ResourceLocation attribute = ResourceLocation.tryParse(rawAttribute);
-        if (attribute == null) return Optional.empty();
+
+        CompoundTag extra = tag.contains(NBT_EXTRA, Tag.TAG_COMPOUND)
+                ? tag.getCompound(NBT_EXTRA).copy() : new CompoundTag();
+        // 旧版药水宝珠带着随机属性词条。现在统一按纯效果宝珠读取，旧物品和已装备条目都不再提供属性。
+        if (hasPotionPayload(extra)) {
+            return Optional.of(new OrbData(null, Rarity.COMMON, 0.0D, extra));
+        }
 
         Rarity rarity = Rarity.byId(tag.getString(NBT_RARITY));
         if (rarity == null) return Optional.empty();
 
+        String rawAttribute = tag.getString(NBT_ATTRIBUTE);
+        if (rawAttribute.isEmpty()) {
+            // 先预留给其它附属效果的纯效果宝珠：没有属性，但 Extra 非空。
+            if (extra.isEmpty()) return Optional.empty();
+            return Optional.of(new OrbData(null, rarity, 0.0D, extra));
+        }
+        ResourceLocation attribute = ResourceLocation.tryParse(rawAttribute);
+        if (attribute == null) return Optional.empty();
+
         double percent = tag.getDouble(NBT_PERCENT);
         if (!Double.isFinite(percent) || percent <= 0.0D) return Optional.empty();
-
-        CompoundTag extra = tag.contains(NBT_EXTRA, Tag.TAG_COMPOUND)
-                ? tag.getCompound(NBT_EXTRA).copy() : new CompoundTag();
         return Optional.of(new OrbData(attribute, rarity, percent, extra));
+    }
+
+    private static boolean hasPotionPayload(CompoundTag extra) {
+        return !extra.getList(NBT_POTION_EFFECTS, Tag.TAG_COMPOUND).isEmpty();
     }
 
     /**
@@ -255,7 +277,7 @@ public final class KogasaOrbs {
     // ==================== 已装备宝珠 ====================
 
     /**
-     * 读取装备上已吸收的全部宝珠（按写入顺序）。无效/缺属性的旧条目会被跳过，
+     * 读取装备上已吸收的全部宝珠（按写入顺序）。无效/缺少效果数据的条目会被跳过，
      * 但不会在读取时被移除，避免在属性构建阶段改动物品。
      */
     public static List<AppliedOrb> getAppliedOrbs(ItemStack stack) {
@@ -290,7 +312,7 @@ public final class KogasaOrbs {
     public static AppliedOrb applyOrb(ItemStack equipment, OrbData orb) {
         Objects.requireNonNull(orb, "orb");
         if (equipment.isEmpty()) return null;
-        if (ForgeRegistries.ATTRIBUTES.getValue(orb.attribute()) == null) return null;
+        if (orb.attribute() != null && ForgeRegistries.ATTRIBUTES.getValue(orb.attribute()) == null) return null;
 
         CompoundTag tag = KogasaEquipmentData.getTag(equipment);
         ListTag list = tag.getList(KogasaEquipmentData.UPGRADE_ORBS, Tag.TAG_COMPOUND);
@@ -347,6 +369,7 @@ public final class KogasaOrbs {
             java.util.function.BiConsumer<Attribute, AttributeModifier> consumer) {
         for (AppliedOrb entry : getAppliedOrbs(stack)) {
             ResourceLocation id = entry.orb().attribute();
+            if (id == null) continue;
             Attribute attribute = ForgeRegistries.ATTRIBUTES.getValue(id);
             if (attribute == null) continue;
             double amount = entry.orb().percent() * KogasaAttributeGrowth.multiplier(stack, id);
@@ -362,6 +385,22 @@ public final class KogasaOrbs {
         return attribute == null
                 ? Component.literal(id.toString())
                 : Component.translatable(attribute.getDescriptionId());
+    }
+
+    /**
+     * 读取宝珠携带的药水效果（{@code Extra.PotionEffects}）。没有效果或数据损坏时返回空列表。
+     */
+    public static List<MobEffectInstance> getPotionEffects(OrbData orb) {
+        if (orb == null) return List.of();
+        ListTag list = orb.extra().getList(NBT_POTION_EFFECTS, Tag.TAG_COMPOUND);
+        if (list.isEmpty()) return List.of();
+
+        List<MobEffectInstance> effects = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
+            MobEffectInstance effect = MobEffectInstance.load(list.getCompound(i));
+            if (effect != null && effect.getEffect() != null) effects.add(effect);
+        }
+        return List.copyOf(effects);
     }
 
     public static String formatPercent(double percent) {
@@ -382,9 +421,14 @@ public final class KogasaOrbs {
     // ==================== 内部序列化 ====================
 
     private static CompoundTag writeOrbFields(OrbData orb, CompoundTag tag) {
-        tag.putString(NBT_ATTRIBUTE, orb.attribute().toString());
+        if (orb.attribute() == null) {
+            tag.remove(NBT_ATTRIBUTE);
+            tag.remove(NBT_PERCENT);
+        } else {
+            tag.putString(NBT_ATTRIBUTE, orb.attribute().toString());
+            tag.putDouble(NBT_PERCENT, orb.percent());
+        }
         tag.putString(NBT_RARITY, orb.rarity().id());
-        tag.putDouble(NBT_PERCENT, orb.percent());
         tag.put(NBT_EXTRA, orb.extra().copy());
         return tag;
     }

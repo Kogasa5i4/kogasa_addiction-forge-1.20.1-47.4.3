@@ -4,14 +4,17 @@ import net.kogasachan.kogasa_addiction.client.KeyInit;
 import net.kogasachan.kogasa_addiction.util.KogasaDisplayHelper;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentHelper;
 import net.kogasachan.kogasa_addiction.util.KogasaNumberFormatHelper;
+import net.kogasachan.kogasa_addiction.util.KogasaOrbs;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.PotionUtils;
 
 import java.util.List;
 
 /**
- * 强化信息区块（按住强化提示键）：强化次数、成长倍率、已吸收材料、吸收值。
+ * 强化信息区块（按住强化提示键）：强化次数、成长倍率、已吸收材料、宝珠效果。
  */
 public final class KogasaTooltipReinforcement {
 
@@ -65,6 +68,26 @@ public final class KogasaTooltipReinforcement {
                 tooltip.add(Component.translatable(
                                 "tooltip.kogasa_addiction.reinforcement.entry", itemName)
                         .withStyle(ChatFormatting.GRAY));
+            }
+        }
+
+        // 吸收的升级宝珠：属性宝珠显示百分比加成，效果宝珠（药水宝珠）显示携带的药水效果
+        List<KogasaOrbs.AppliedOrb> orbs = KogasaOrbs.getAppliedOrbs(stack);
+        if (orbs.isEmpty()) return;
+        tooltip.add(Component.translatable("tooltip.kogasa_addiction.orbs.header")
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
+        for (KogasaOrbs.AppliedOrb entry : orbs) {
+            KogasaOrbs.OrbData orb = entry.orb();
+            if (orb.attribute() != null) {
+                tooltip.add(Component.translatable(
+                                "tooltip.kogasa_addiction.orbs.attribute",
+                                KogasaOrbs.getAttributeName(orb.attribute()),
+                                KogasaOrbs.formatPercent(orb.percent()) + "%")
+                        .withStyle(ChatFormatting.GRAY));
+            }
+            List<MobEffectInstance> effects = KogasaOrbs.getPotionEffects(orb);
+            if (!effects.isEmpty()) {
+                PotionUtils.addPotionTooltip(effects, tooltip, 1.0F);
             }
         }
     }

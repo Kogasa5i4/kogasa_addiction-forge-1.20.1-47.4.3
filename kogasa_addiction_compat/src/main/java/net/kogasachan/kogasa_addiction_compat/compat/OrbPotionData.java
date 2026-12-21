@@ -3,7 +3,6 @@ package net.kogasachan.kogasa_addiction_compat.compat;
 import net.kogasachan.kogasa_addiction.util.KogasaOrbs;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionUtils;
@@ -23,7 +22,7 @@ import java.util.List;
 public final class OrbPotionData {
 
     /** Key inside {@code KogasaOrb.Extra}; vanilla MobEffectInstance compound list. */
-    public static final String NBT_POTION_EFFECTS = "PotionEffects";
+    public static final String NBT_POTION_EFFECTS = KogasaOrbs.NBT_POTION_EFFECTS;
 
     /** Ten seconds, in ticks. */
     private static final int TEN_SECONDS = 200;
@@ -50,16 +49,7 @@ public final class OrbPotionData {
 
     /** Reads the lingering effects carried by an orb, in vanilla serialized form. */
     public static List<MobEffectInstance> effectsOf(KogasaOrbs.OrbData orb) {
-        if (orb == null) return List.of();
-        ListTag list = orb.extra().getList(NBT_POTION_EFFECTS, Tag.TAG_COMPOUND);
-        if (list.isEmpty()) return List.of();
-
-        List<MobEffectInstance> result = new ArrayList<>();
-        for (int i = 0; i < list.size(); i++) {
-            MobEffectInstance effect = MobEffectInstance.load(list.getCompound(i));
-            if (effect != null && effect.getEffect() != null) result.add(effect);
-        }
-        return List.copyOf(result);
+        return KogasaOrbs.getPotionEffects(orb);
     }
 
     public static List<MobEffectInstance> effectsOf(ItemStack orbStack) {
@@ -81,6 +71,24 @@ public final class OrbPotionData {
             extra.put(NBT_POTION_EFFECTS, list);
         }
         return new KogasaOrbs.OrbData(base.attribute(), base.rarity(), base.percent(), extra);
+    }
+
+    /**
+     * Creates an effect-only orb: no attribute bonus, no percent roll and the common rarity.
+     * The caller must supply at least one valid effect.
+     */
+    public static KogasaOrbs.OrbData effectOnly(List<MobEffectInstance> effects) {
+        CompoundTag extra = new CompoundTag();
+        ListTag list = new ListTag();
+        for (MobEffectInstance effect : effects) {
+            if (effect == null || effect.getEffect() == null) continue;
+            list.add(effect.save(new CompoundTag()));
+        }
+        if (list.isEmpty()) {
+            throw new IllegalArgumentException("effect-only orb requires at least one effect");
+        }
+        extra.put(NBT_POTION_EFFECTS, list);
+        return new KogasaOrbs.OrbData(null, KogasaOrbs.Rarity.COMMON, 0.0D, extra);
     }
 
     /** True for the three vanilla potion item forms. */

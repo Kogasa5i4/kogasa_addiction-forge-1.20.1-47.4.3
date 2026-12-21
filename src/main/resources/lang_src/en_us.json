@@ -632,5 +632,7 @@
   "item.kogasa_addiction.upgrade_orb": "Upgrade Orb",
   "item.kogasa_addiction.upgrade_orb.named": "%s Upgrade Orb",
   "tooltip.kogasa_addiction.upgrade_orb.effect": "Equipment attribute: %s +%s",
+  "tooltip.kogasa_addiction.orbs.header": "Orb effects:",
+  "tooltip.kogasa_addiction.orbs.attribute": "  · %1$s +%2$s",
   "itemGroup.kogasa_addiction.upgrade_orbs": "Upgrade Orbs"
 }

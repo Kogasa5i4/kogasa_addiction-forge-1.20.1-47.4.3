@@ -5,7 +5,6 @@ import net.kogasachan.kogasa_addiction_compat.compat.CompatRegistry;
 import net.kogasachan.kogasa_addiction_compat.compat.OrbPotionData;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +18,8 @@ import java.util.List;
 
 /**
  * Rainbow Crystal + any effect-bearing potion (regular, splash or lingering)
- * = one random upgrade orb carrying that potion's lingering-duration effects.
+ * = one effect-only upgrade orb carrying that potion's lingering-duration effects.
+ * The result has no attribute bonus and no random attribute roll.
  *
  * <p>This is a special recipe so it can accept potion NBT. It is shapeless: the two
  * ingredients may occupy any two slots of the crafting grid.</p>
@@ -76,9 +76,7 @@ public final class PotionOrbRecipe extends CustomRecipe {
         List<MobEffectInstance> effects = OrbPotionData.lingeringEffects(potion);
         if (effects.isEmpty()) return ItemStack.EMPTY;
 
-        return KogasaOrbs.rollOrb(RandomSource.create())
-                .map(base -> KogasaOrbs.makeOrbStack(OrbPotionData.withEffects(base, effects)))
-                .orElse(ItemStack.EMPTY);
+        return KogasaOrbs.makeOrbStack(OrbPotionData.effectOnly(effects));
     }
 
     @Override

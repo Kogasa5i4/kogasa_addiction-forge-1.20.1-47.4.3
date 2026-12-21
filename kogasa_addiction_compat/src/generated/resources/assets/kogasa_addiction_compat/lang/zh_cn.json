@@ -1,6 +1,6 @@
 {
   "block.kogasa_addiction_compat.rainbow_ore": "彩虹矿石",
-  "book.kogasa_addiction_compat.category.compat.desc": "兼容总开关、蓝图模仿与彩虹水晶。",
+  "book.kogasa_addiction_compat.category.compat.desc": "兼容总开关、蓝图模仿、彩虹水晶与升级宝珠联动。",
   "book.kogasa_addiction_compat.category.compat.name": "兼容机制",
   "book.kogasa_addiction_compat.entry.overview.name": "兼容是怎么生效的",
   "book.kogasa_addiction_compat.entry.overview.page1": "兼容总开关在配置文件 $(6)compat.enableCompatEquipment$(0)，默认关闭。关闭时只对本模组原生装备（含空白装备）生效；开启后，以下白名单物品才会应用本模组机制：$(li)本模组自己的装备；$(li)数据包写进 $(6)#kogasa_addiction_compat:compatible$(0) 标签的物品。$(br2)用蓝图模仿得到的装备带兼容标记，始终生效、不受总开关影响。没有继承原版武器/工具基类的通用装备，可以用 $(6)compat.genericEquipment$(0) 列表放行。",
@@ -9,6 +9,9 @@
   "book.kogasa_addiction_compat.entry.rainbow_crystal.name": "彩虹矿石与彩虹水晶",
   "book.kogasa_addiction_compat.entry.rainbow_crystal.page1": "彩虹矿石只在高空生成（Y 坐标 128 以上），外观和生成方式参考铁矿石，挖掘需要石镐或更好。破坏后用精准采集会掉落矿石本体，否则掉落 1 个彩虹水晶。",
   "book.kogasa_addiction_compat.entry.rainbow_crystal.page2": "把彩虹水晶丢进$(6)熔岩$(0)或$(6)熔岩炼药锅$(0)，会按配置概率（默认 100%%）转化为随机一种能力锭。$(br2)转化概率与开关在 $(6)rainbow$(0) 配置段里。",
+  "book.kogasa_addiction_compat.entry.upgrade_orb.name": "升级宝珠的附属联动",
+  "book.kogasa_addiction_compat.entry.upgrade_orb.page1": "兼容附属为升级宝珠增加了砂轮回收与药水宝珠：$(li)$(6)砂轮$(0)：仅放入升级宝珠（总数不超过 64），每颗会变成 1 颗彩虹水晶；混入其它物品或数量超过 64 时会取消。$(li)$(6)药水宝珠$(0)：用 1 颗彩虹水晶和 1 瓶带有效果的药水（普通、喷溅或滞留均可）无序合成。$(br2)药水宝珠不带属性，也没有百分比；其效果按滞留药水折算时长，即原时长除以 4，即时效果仍保持即时。$(br2)药水宝珠同样要在铁砧中吸收，并占用一次强化次数。",
+  "book.kogasa_addiction_compat.entry.upgrade_orb.page2": "药水宝珠被吸收后会随对应装备触发：$(li)$(6)武器$(0)：主手直接命中目标时，对目标施加全部效果。$(li)$(6)工具$(0)：破坏方块后，对自己施加全部效果。$(li)$(6)护甲$(0)：自动维持效果；当剩余时间低于阈值（最长 10 秒与总时长一半中的较小者）时补满。$(br2)触发时会按所施加效果的时长消耗装备耐久：约每 10 秒消耗 1 点，最少 1 点。护甲只在需要续时并成功获得效果时消耗耐久；瞬时效果不会由护甲触发。$(br2)药水效果同样会列在装备的“宝珠效果：”提示中。",
   "book.kogasa_addiction_compat.manual.landing": "这个附属让成长、强化、封印与属性机制可以作用到其他模组的工具、武器与护甲上；兼容总开关默认关闭，开启后可作用于白名单装备。空白装备属于本模组原生装备，始终可用；用蓝图模仿得到的装备带兼容标记，也不受总开关影响。",
   "book.kogasa_addiction_compat.manual.name": "Kogasa Addiction: Compat 手册",
   "item.kogasa_addiction_compat.rainbow_crystal": "彩虹水晶",

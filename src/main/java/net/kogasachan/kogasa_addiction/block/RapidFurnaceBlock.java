@@ -16,8 +16,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import javax.annotation.Nullable;
 
 /**
- * 疾速熔炉。本轮先使用独立的原版熔炉式 BlockEntity / 原版 FurnaceMenu，
- * 速度和配方等额外逻辑留待后续实现。
+ * 疾速熔炉：兼容熔炉、高炉、烟熏炉与营火烹饪配方，取最快配方后以四倍速度烹饪，
+ * 燃料燃烧时间也按高炉基准再缩短到四分之一。
  */
 public class RapidFurnaceBlock extends FurnaceBlock {
     public RapidFurnaceBlock(BlockBehaviour.Properties properties) {
@@ -32,7 +32,7 @@ public class RapidFurnaceBlock extends FurnaceBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return createFurnaceTicker(level, type, ModBlockEntities.RAPID_FURNACE.get());
+        return createTickerHelper(type, ModBlockEntities.RAPID_FURNACE.get(), RapidFurnaceBlockEntity::serverTick);
     }
 
     @Override

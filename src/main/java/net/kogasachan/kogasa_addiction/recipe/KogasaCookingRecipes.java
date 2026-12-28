@@ -1,0 +1,112 @@
+package net.kogasachan.kogasa_addiction.recipe;
+
+import net.kogasachan.kogasa_addiction.Config;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * 疾速熔炉与深寒冻炉共用的烹饪配方查找。
+ * 四类原版烹饪配方都参与：高炉、烟熏炉、熔炉、营火。
+ */
+public final class KogasaCookingRecipes {
+
+    /** 疾速熔炉可用的所有烹饪配方类型。 */
+    private static final List<RecipeType<? extends AbstractCookingRecipe>> COOKING_TYPES = List.of(
+            RecipeType.BLASTING,
+            RecipeType.SMOKING,
+            RecipeType.SMELTING,
+            RecipeType.CAMPFIRE_COOKING
+    );
+
+    private static final TagKey<Item> FORGE_ORES = ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "ores"));
+
+    private KogasaCookingRecipes() {
+    }
+
+    /** 疾速熔炉匹配：取耗时最短的配方。 */
+    public record RapidMatch(AbstractCookingRecipe recipe, int cookingTime) {
+    }
+
+    /** 深寒冻炉匹配：recipe 的产物等于输入，uncooked 是还原出的原料。 */
+    public record ReverseMatch(AbstractCookingRecipe recipe, ItemStack uncooked, int cookingTime) {
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static Optional<? extends AbstractCookingRecipe> findFor(Level level, RecipeType<?> type, ItemStack stack) {
+        return level.getRecipeManager().getRecipeFor((RecipeType) type, new SimpleContainer(stack), level);
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static List<AbstractCookingRecipe> allRecipesFor(Level level, RecipeType<?> type) {
+        return (List) level.getRecipeManager().getAllRecipesFor((RecipeType) type);
+    }
+
+    /**
+     * 在四类烹饪配方中寻找当前原料可用的最短配方（高炉/烟熏炉的 100 tick 配方优先于熔炉的 200 tick）。
+     */
+    public static Optional<RapidMatch> findFastest(Level level, ItemStack input) {
+        if (input.isEmpty()) return Optional.empty();
+
+        AbstractCookingRecipe best = null;
+        for (RecipeType<? extends AbstractCookingRecipe> type : COOKING_TYPES) {
+            Optional<? extends AbstractCookingRecipe> found = findFor(level, type, input);
+            if (found.isEmpty()) continue;
+            AbstractCookingRecipe recipe = found.get();
+            if (best == null || recipe.getCookingTime() < best.getCookingTime()) {
+                best = recipe;
+            }
+        }
+        if (best == null) return Optional.empty();
+        return Optional.of(new RapidMatch(best, Math.max(1, best.getCookingTime() / 4)));
+    }
+
+    /**
+     * 逆向查找：把所有烹饪配方的成品与输入的熟物比较，找到对应的未烹饪原料。
+     * 默认排除 {@code forge:ores} 矿石方块（远古残骸例外），保留粗矿等普通原料。
+     */
+    public static Optional<ReverseMatch> findReverse(Level level, ItemStack cooked) {
+        if (cooked.isEmpty()) return Optional.empty();
+
+        ReverseMatch best = null;
+        for (RecipeType<? extends AbstractCookingRecipe> type : COOKING_TYPES) {
+            for (AbstractCookingRecipe recipe : allRecipesFor(level, type)) {
+                ItemStack output = recipe.getResultItem(level.registryAccess());
+                if (output.isEmpty() || !ItemStack.isSameItemSameTags(output, cooked)) continue;
+
+                ItemStack uncooked = pickUncookedInput(recipe);
+                if (uncooked.isEmpty()) continue;
+
+                int time = Math.max(1, recipe.getCookingTime());
+                if (best == null || time < best.cookingTime()) {
+                    best = new ReverseMatch(recipe, uncooked, time);
+                }
+            }
+        }
+        return Optional.ofNullable(best);
+    }
+
+    private static ItemStack pickUncookedInput(AbstractCookingRecipe recipe) {
+        if (recipe.getIngredients().isEmpty()) return ItemStack.EMPTY;
+        for (ItemStack candidate : recipe.getIngredients().get(0).getItems()) {
+            if (candidate.isEmpty()) continue;
+            if (!Config.DEEP_FREEZE_ALLOW_ORE_BLOCKS.get()
+                    && candidate.is(FORGE_ORES)
+                    && !candidate.is(Items.ANCIENT_DEBRIS)) {
+                continue;
+            }
+            return candidate.copyWithCount(1);
+        }
+        return ItemStack.EMPTY;
+    }
+}

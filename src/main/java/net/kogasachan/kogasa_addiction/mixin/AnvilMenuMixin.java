@@ -1,5 +1,7 @@
 package net.kogasachan.kogasa_addiction.mixin;
 
+import net.kogasachan.kogasa_addiction.block.ModBlocks;
+import net.kogasachan.kogasa_addiction.block.entity.ArtisanAnvilBlockEntity;
 import net.kogasachan.kogasa_addiction.item.ModItems;
 import net.kogasachan.kogasa_addiction.util.KogasaAdvancementHelper;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentData;
@@ -7,13 +9,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.ItemCombinerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * 咲夜飞刀一次最多修复 3 把；输入超过 3 把时，把剩余损坏飞刀放回铁砧左侧输入槽，
@@ -32,6 +37,26 @@ public abstract class AnvilMenuMixin {
     private Container kogasa$inputSlots() {
         // inputSlots 与 slotsChanged 都是 ItemCombinerMenu 的成员；inputSlots 由 AT 暴露为 public
         return ((ItemCombinerMenu) (Object) this).inputSlots;
+    }
+
+    @Unique
+    private ContainerLevelAccess kogasa$access() {
+        // access 在父类 ItemCombinerMenu 中，由 accesstransformer 公开。
+        return ((ItemCombinerMenu) (Object) this).access;
+    }
+
+    /** 工匠铁砧是独立方块，不等于原版铁砧标签，但同样允许打开铁砧界面。 */
+    @Inject(method = "isValidBlock", at = @At("RETURN"), cancellable = true)
+    private void kogasa$allowArtisanAnvil(BlockState pState, CallbackInfoReturnable<Boolean> cir) {
+        if (!cir.getReturnValue() && pState.is(ModBlocks.ARTISAN_ANVIL.get())) {
+            cir.setReturnValue(true);
+        }
+    }
+
+    /** 每次重算铁砧结果时，把工匠铁砧的两格输入同步回方块实体。 */
+    @Inject(method = "createResult", at = @At("TAIL"))
+    private void kogasa$saveArtisanAnvilInputs(CallbackInfo ci) {
+        ArtisanAnvilBlockEntity.saveInputs(this.kogasa$access(), this.kogasa$inputSlots());
     }
 
     @Inject(method = "onTake", at = @At("HEAD"))

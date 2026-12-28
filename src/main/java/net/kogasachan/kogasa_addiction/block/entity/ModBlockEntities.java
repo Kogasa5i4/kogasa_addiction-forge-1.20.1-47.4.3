@@ -11,6 +11,9 @@ public final class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, KogasaAddiction.MODID);
 
+    public static final RegistryObject<BlockEntityType<ArtisanAnvilBlockEntity>> ARTISAN_ANVIL =
+            BLOCK_ENTITY_TYPES.register("artisan_anvil",
+                    () -> BlockEntityType.Builder.of(ArtisanAnvilBlockEntity::new, ModBlocks.ARTISAN_ANVIL.get()).build(null));
     public static final RegistryObject<BlockEntityType<RapidFurnaceBlockEntity>> RAPID_FURNACE =
             BLOCK_ENTITY_TYPES.register("rapid_furnace",
                     () -> BlockEntityType.Builder.of(RapidFurnaceBlockEntity::new, ModBlocks.RAPID_FURNACE.get()).build(null));

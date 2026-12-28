@@ -1,11 +1,15 @@
 package net.kogasachan.kogasa_addiction.event.client;
 
 import net.kogasachan.kogasa_addiction.KogasaAddiction;
+import net.kogasachan.kogasa_addiction.client.gui.DeepFreezeFurnaceScreen;
+import net.kogasachan.kogasa_addiction.client.gui.RapidFurnaceScreen;
 import net.kogasachan.kogasa_addiction.client.renderer.AyaArrowRenderer;
 import net.kogasachan.kogasa_addiction.client.renderer.SakuyaKnifeRenderer;
 import net.kogasachan.kogasa_addiction.entity.ModEntities;
 import net.kogasachan.kogasa_addiction.item.AyaBowItem;
 import net.kogasachan.kogasa_addiction.item.ModItems;
+import net.kogasachan.kogasa_addiction.menu.ModMenus;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -35,6 +39,9 @@ public class ClientSetup {
         event.enqueueWork(() -> {
             registerBowProperties();
             registerCrossbowProperties();
+            // 1.20.1 Forge 没有 RegisterMenuScreensEvent；在客户端初始化工作线程里注册自绘界面。
+            MenuScreens.register(ModMenus.RAPID_FURNACE.get(), RapidFurnaceScreen::new);
+            MenuScreens.register(ModMenus.DEEP_FREEZE_FURNACE.get(), DeepFreezeFurnaceScreen::new);
             // 手册数值动态化：$(kogasa_cfg:xxx) 函数（Patchouli 缺失时自动跳过）
             KogasaManualConfigFunctions.register();
         });

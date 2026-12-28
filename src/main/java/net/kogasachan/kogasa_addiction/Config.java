@@ -1068,5 +1068,39 @@ public class Config {
         BUILDER.pop();
     }
 
+    // ==================== 深寒冻炉 ====================
+
+    static {
+        BUILDER.push("deepFreeze");
+    }
+
+    public static final ForgeConfigSpec.BooleanValue DEEP_FREEZE_ALLOW_ORE_BLOCKS = BUILDER
+            .comment("Whether the deep freeze furnace may turn ore blocks (e.g. iron ore) back into their uncooked forms.\n深寒冻炉是否允许逆向还原矿石方块；默认关闭，粗矿与远古残骸不受此限制。")
+            .define("allowOreBlocks", false);
+
+    public static final ForgeConfigSpec.IntValue DEEP_FREEZE_SNOWBALL_BURN_TIME = BUILDER
+            .comment("Burn time (ticks) of a snowball in the deep freeze furnace.\n深寒冻炉中雪球的燃烧时间（tick）。")
+            .defineInRange("snowballBurnTime", 40, 1, 1000000);
+
+    public static final ForgeConfigSpec.IntValue DEEP_FREEZE_SNOW_BLOCK_BURN_TIME = BUILDER
+            .comment("Burn time (ticks) of a snow block in the deep freeze furnace.\n深寒冻炉中雪块的燃烧时间（tick）。")
+            .defineInRange("snowBlockBurnTime", 400, 1, 1000000);
+
+    public static final ForgeConfigSpec.IntValue DEEP_FREEZE_ICE_BURN_TIME = BUILDER
+            .comment("Burn time (ticks) of ice in the deep freeze furnace.\n深寒冻炉中冰的燃烧时间（tick）。")
+            .defineInRange("iceBurnTime", 200, 1, 1000000);
+
+    public static final ForgeConfigSpec.IntValue DEEP_FREEZE_PACKED_ICE_BURN_TIME = BUILDER
+            .comment("Burn time (ticks) of packed ice in the deep freeze furnace.\n深寒冻炉中浮冰的燃烧时间（tick）。")
+            .defineInRange("packedIceBurnTime", 400, 1, 1000000);
+
+    public static final ForgeConfigSpec.IntValue DEEP_FREEZE_BLUE_ICE_BURN_TIME = BUILDER
+            .comment("Burn time (ticks) of blue ice in the deep freeze furnace.\n深寒冻炉中蓝冰的燃烧时间（tick）。")
+            .defineInRange("blueIceBurnTime", 800, 1, 1000000);
+
+    static {
+        BUILDER.pop();
+    }
+
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 }

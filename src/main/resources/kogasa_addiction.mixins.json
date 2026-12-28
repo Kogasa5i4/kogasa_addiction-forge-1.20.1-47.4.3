@@ -12,6 +12,7 @@
     "CrossbowNoConsumeMixin",
     "GrindstoneMenuMixin",
     "IceBlockMixin",
+    "ItemCombinerMenuMixin",
     "ItemStackDurabilityMixin",
     "PlayerItemComparisonMixin",
     "PlayerProjectileMixin",

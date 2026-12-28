@@ -16,8 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import javax.annotation.Nullable;
 
 /**
- * 深寒冻炉。本轮仅注册并继承熔炉方块与临时原版熔炉式 BlockEntity，
- * 逆向熔炼配方和冰雪消耗逻辑留待后续实现。
+ * 深寒冻炉：使用冰雪类燃料，把熔炉、高炉、烟熏炉与营火烹饪出的物品逆向还原为原料。
  */
 public class DeepFreezeFurnaceBlock extends FurnaceBlock {
     public DeepFreezeFurnaceBlock(BlockBehaviour.Properties properties) {
@@ -32,7 +31,7 @@ public class DeepFreezeFurnaceBlock extends FurnaceBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return createFurnaceTicker(level, type, ModBlockEntities.DEEP_FREEZE_FURNACE.get());
+        return createTickerHelper(type, ModBlockEntities.DEEP_FREEZE_FURNACE.get(), DeepFreezeFurnaceBlockEntity::serverTick);
     }
 
     @Override

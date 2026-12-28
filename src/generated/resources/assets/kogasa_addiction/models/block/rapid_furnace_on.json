@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "kogasa_addiction:block/rapid_furnace_front_on",
+    "side": "kogasa_addiction:block/rapid_furnace_side",
+    "top": "kogasa_addiction:block/rapid_furnace_top"
+  }
+}

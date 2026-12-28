@@ -75,6 +75,11 @@ public class ModItemModelProvider extends ItemModelProvider {
 
         // 8. 升级宝珠（白色绿宝石底图，颜色由客户端 ItemColor 注册动态着色）
         basicItem(ModItems.UPGRADE_ORB.get());
+
+        // 9. 功能方块
+        withExistingParent("artisan_anvil", modLoc("block/artisan_anvil"));
+        withExistingParent("rapid_furnace", modLoc("block/rapid_furnace"));
+        withExistingParent("deep_freeze_furnace", modLoc("block/deep_freeze_furnace"));
     }
 
     // ==================== 弓 ====================

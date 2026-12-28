@@ -642,5 +642,11 @@
   "tooltip.kogasa_addiction.upgrade_orb.use": "Use: put equipment on the left and the orb on the right in an anvil",
   "tooltip.kogasa_addiction.orbs.header": "Orb effects:",
   "tooltip.kogasa_addiction.orbs.attribute": "  · %1$s +%2$s",
-  "itemGroup.kogasa_addiction.upgrade_orbs": "Upgrade Orbs"
+  "itemGroup.kogasa_addiction.upgrade_orbs": "Upgrade Orbs",
+  "key.kogasa_addiction.toggle_attack_mode": "Toggle Mining/Attack Mode",
+  "message.kogasa_addiction.attack_mode.enabled": "Switched to Attack Mode: only attack mobs, blocks cannot be broken",
+  "message.kogasa_addiction.attack_mode.disabled": "Switched to Mining Mode",
+  "block.kogasa_addiction.artisan_anvil": "Artisan Anvil",
+  "block.kogasa_addiction.rapid_furnace": "Rapid Furnace",
+  "block.kogasa_addiction.deep_freeze_furnace": "Deep Freeze Furnace"
 }

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:anvil"
+    },
+    "I": {
+      "item": "kogasa_addiction:kogasa_ingot"
+    }
+  },
+  "pattern": [
+    "III",
+    "ICI",
+    "III"
+  ],
+  "result": {
+    "item": "kogasa_addiction:artisan_anvil"
+  },
+  "show_notification": true
+}

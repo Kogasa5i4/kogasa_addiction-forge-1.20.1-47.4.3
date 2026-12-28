@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public class PacketHandler {
-    private static final String PROTOCOL_VERSION = "5";
+    private static final String PROTOCOL_VERSION = "6";
 
     public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(KogasaAddiction.MODID, "main"),
@@ -71,6 +71,24 @@ public class PacketHandler {
                 .encoder(HisouSyncPacket::encode)
                 .decoder(HisouSyncPacket::new)
                 .consumerMainThread(HisouSyncPacket::handle)
+                .add();
+
+        INSTANCE.messageBuilder(AttackModeTogglePacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(AttackModeTogglePacket::encode)
+                .decoder(AttackModeTogglePacket::new)
+                .consumerMainThread(AttackModeTogglePacket::handle)
+                .add();
+
+        INSTANCE.messageBuilder(AttackModeAttackPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(AttackModeAttackPacket::encode)
+                .decoder(AttackModeAttackPacket::new)
+                .consumerMainThread(AttackModeAttackPacket::handle)
+                .add();
+
+        INSTANCE.messageBuilder(AttackModeSyncPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(AttackModeSyncPacket::encode)
+                .decoder(AttackModeSyncPacket::new)
+                .consumerMainThread(AttackModeSyncPacket::handle)
                 .add();
 
     }

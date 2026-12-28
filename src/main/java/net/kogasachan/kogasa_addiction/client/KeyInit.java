@@ -61,6 +61,14 @@ public class KeyInit {
             KEY_CATEGORY
     );
 
+    // 默认不绑定按键，由玩家在“控制”里自行设置
+    public static final KeyMapping TOGGLE_ATTACK_MODE_KEY = new KeyMapping(
+            "key.kogasa_addiction.toggle_attack_mode",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_UNKNOWN,
+            KEY_CATEGORY
+    );
+
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(TIMESTOP_KEY);
@@ -69,6 +77,7 @@ public class KeyInit {
         event.register(TOOLTIP_ABILITY_KEY);
         event.register(TOOLTIP_DETAIL_KEY);
         event.register(TOOLTIP_ENCHANT_TOGGLE_KEY);
+        event.register(TOGGLE_ATTACK_MODE_KEY);
     }
 
     /**

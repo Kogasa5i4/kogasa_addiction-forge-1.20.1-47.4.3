@@ -642,5 +642,11 @@
   "tooltip.kogasa_addiction.upgrade_orb.use": "使用：在铁砧中左槽放装备、右槽放宝珠",
   "tooltip.kogasa_addiction.orbs.header": "宝珠效果：",
   "tooltip.kogasa_addiction.orbs.attribute": "  · %1$s +%2$s",
-  "itemGroup.kogasa_addiction.upgrade_orbs": "升级宝珠"
+  "itemGroup.kogasa_addiction.upgrade_orbs": "升级宝珠",
+  "key.kogasa_addiction.toggle_attack_mode": "切换挖掘/攻击模式",
+  "message.kogasa_addiction.attack_mode.enabled": "已切换到攻击模式：只能攻击生物，不会破坏方块",
+  "message.kogasa_addiction.attack_mode.disabled": "已切换到挖掘模式",
+  "block.kogasa_addiction.artisan_anvil": "工匠铁砧",
+  "block.kogasa_addiction.rapid_furnace": "疾速熔炉",
+  "block.kogasa_addiction.deep_freeze_furnace": "深寒冻炉"
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/template_anvil",
+  "textures": {
+    "body": "kogasa_addiction:block/artisan_anvil",
+    "particle": "kogasa_addiction:block/artisan_anvil",
+    "top": "kogasa_addiction:block/artisan_anvil_top"
+  }
+}

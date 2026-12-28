@@ -1,6 +1,7 @@
 package net.kogasachan.kogasa_addiction.event.common;
 
 import net.kogasachan.kogasa_addiction.KogasaAddiction;
+import net.kogasachan.kogasa_addiction.block.ModBlocks;
 import net.kogasachan.kogasa_addiction.item.ModItems;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
@@ -41,6 +42,11 @@ public class CreativeTabHandler {
             event.accept(ModItems.AYA_ARROW);
             event.accept(ModItems.SAKUYA_KNIFE);
             event.accept(ModItems.BROKEN_SAKUYA_KNIFE);
+        }
+        if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
+            event.accept(ModBlocks.ARTISAN_ANVIL_ITEM);
+            event.accept(ModBlocks.RAPID_FURNACE_ITEM);
+            event.accept(ModBlocks.DEEP_FREEZE_FURNACE_ITEM);
         }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(ModItems.KOGASA_PICKAXE);

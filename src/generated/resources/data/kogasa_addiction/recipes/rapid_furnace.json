@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:furnace"
+    },
+    "I": {
+      "item": "kogasa_addiction:aya_ingot"
+    }
+  },
+  "pattern": [
+    "III",
+    "ICI",
+    "III"
+  ],
+  "result": {
+    "item": "kogasa_addiction:rapid_furnace"
+  },
+  "show_notification": true
+}

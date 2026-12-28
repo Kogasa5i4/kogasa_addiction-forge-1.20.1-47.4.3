@@ -1,6 +1,7 @@
 package net.kogasachan.kogasa_addiction.datagen;
 
 import net.kogasachan.kogasa_addiction.KogasaAddiction;
+import net.kogasachan.kogasa_addiction.block.ModBlocks;
 import net.kogasachan.kogasa_addiction.item.ModItems;
 import net.kogasachan.kogasa_addiction.recipe.ModRecipes;
 import net.minecraft.data.PackOutput;
@@ -193,5 +194,35 @@ public class ModRecipeProvider extends RecipeProvider {
 
         SpecialRecipeBuilder.special(ModRecipes.AYA_ARROW_TIPPING_SERIALIZER.get())
                 .save(writer, KogasaAddiction.MODID + ":aya_arrow_tipping");
+
+        // 工匠铁砧：8 个小伞锭围住铁砧
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.ARTISAN_ANVIL.get())
+                .pattern("III")
+                .pattern("ICI")
+                .pattern("III")
+                .define('I', ModItems.KOGASA_INGOT.get())
+                .define('C', Items.ANVIL)
+                .unlockedBy("has_kogasa_ingot", has(ModItems.KOGASA_INGOT.get()))
+                .save(writer);
+
+        // 疾速熔炉：8 个文文锭围住熔炉
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.RAPID_FURNACE.get())
+                .pattern("III")
+                .pattern("ICI")
+                .pattern("III")
+                .define('I', ModItems.AYA_INGOT.get())
+                .define('C', Items.FURNACE)
+                .unlockedBy("has_aya_ingot", has(ModItems.AYA_INGOT.get()))
+                .save(writer);
+
+        // 深寒冻炉：8 个琪露诺锭围住蓝冰
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.DEEP_FREEZE_FURNACE.get())
+                .pattern("III")
+                .pattern("ICI")
+                .pattern("III")
+                .define('I', ModItems.CIRNO_INGOT.get())
+                .define('C', Items.BLUE_ICE)
+                .unlockedBy("has_cirno_ingot", has(ModItems.CIRNO_INGOT.get()))
+                .save(writer);
     }
 }

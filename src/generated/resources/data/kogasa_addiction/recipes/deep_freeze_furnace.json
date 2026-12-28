@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:blue_ice"
+    },
+    "I": {
+      "item": "kogasa_addiction:cirno_ingot"
+    }
+  },
+  "pattern": [
+    "III",
+    "ICI",
+    "III"
+  ],
+  "result": {
+    "item": "kogasa_addiction:deep_freeze_furnace"
+  },
+  "show_notification": true
+}

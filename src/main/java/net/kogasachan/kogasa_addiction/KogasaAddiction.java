@@ -1,6 +1,8 @@
 package net.kogasachan.kogasa_addiction;
 
 import com.mojang.logging.LogUtils;
+import net.kogasachan.kogasa_addiction.block.ModBlocks;
+import net.kogasachan.kogasa_addiction.block.entity.ModBlockEntities;
 import net.kogasachan.kogasa_addiction.entity.ModEntities;
 import net.kogasachan.kogasa_addiction.item.ModCreativeTabs;
 import net.kogasachan.kogasa_addiction.item.ModItems;
@@ -32,6 +34,9 @@ public class KogasaAddiction {
         MinecraftForge.EVENT_BUS.register(this);
 
         ModItems.ITEMS.register(modEventBus);
+        ModBlocks.BLOCKS.register(modEventBus);
+        ModBlocks.ITEMS.register(modEventBus);
+        ModBlockEntities.BLOCK_ENTITY_TYPES.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);

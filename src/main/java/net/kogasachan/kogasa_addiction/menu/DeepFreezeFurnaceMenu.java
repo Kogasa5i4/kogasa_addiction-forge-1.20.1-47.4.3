@@ -17,8 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 
 /**
- * 深寒冻炉的菜单：交互沿用 AbstractFurnaceMenu，
- * 但整个背景和槽位按横向镜像布局（输入/燃料在右，结果在左）。
+ * 深寒冻炉的菜单：交互与槽位沿用 AbstractFurnaceMenu 的原版布局，
+ * 只把燃料槽换成仅接受五种冰雪燃料的版本（原版燃料槽还会接受空桶）。
  */
 public class DeepFreezeFurnaceMenu extends AbstractFurnaceMenu {
 
@@ -29,19 +29,19 @@ public class DeepFreezeFurnaceMenu extends AbstractFurnaceMenu {
     public DeepFreezeFurnaceMenu(int id, Inventory inventory, Container container, ContainerData data) {
         super(requireMenuType(), RecipeType.SMELTING, RecipeBookType.FURNACE, id, inventory, container, data);
 
-        // 原版构造器按未镜像的坐标添加了槽位；替换成与翻转贴图对齐的镜像槽位。
+        // 原版构造器的坐标与未翻转的界面贴图一致；重建槽位只是为了换掉燃料槽。
         this.slots.clear();
-        this.addSlot(new Slot(container, 0, 102, 17));
-        this.addSlot(new DeepFreezeFuelSlot(this, container, 1, 102, 53));
-        this.addSlot(new FurnaceResultSlot(inventory.player, container, 2, 42, 35));
+        this.addSlot(new Slot(container, 0, 56, 17));
+        this.addSlot(new DeepFreezeFuelSlot(this, container, 1, 56, 53));
+        this.addSlot(new FurnaceResultSlot(inventory.player, container, 2, 116, 35));
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(inventory, col + row * 9 + 9, 150 - col * 18, 84 + row * 18));
+                this.addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(inventory, col, 150 - col * 18, 142));
+            this.addSlot(new Slot(inventory, col, 8 + col * 18, 142));
         }
     }
 

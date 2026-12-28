@@ -134,6 +134,10 @@ dependencies {
     compileOnly fg.deobf("maven.modrinth:goety-revelation:${goety_revelation_version}")
     if (!dataRun) runtimeOnly fg.deobf("maven.modrinth:goety-revelation:${goety_revelation_version}")
 
+    // Polymorph（多态合成）：只用于开发环境的软兼容，不写入 mods.toml
+    compileOnly fg.deobf("local.kogasa:polymorph-forge:0.49.11")
+    if (!dataRun) runtimeOnly fg.deobf("local.kogasa:polymorph-forge:0.49.11")
+
     // FantasyEnding 未公开/不便自动拉取，使用本地 jar；不打包进发布 jar
 
     // ===== 灾变（L_Ender's Cataclysm）本体：构建 + 运行都用这个 jar =====
@@ -230,6 +234,12 @@ tasks.register('devJar', Jar) {
     archiveClassifier = 'dev'
     from sourceSets.main.output
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        // devJar 不走默认 jar 任务的 ForgeGradle manifest，需自己声明，否则 dev 运行不会加载主模组 mixin。
+        attributes([
+                'MixinConfigs': "${mod_id}.mixins.json"
+        ])
+    }
 }
 
 // ===== 兼容附属（复合构建 kogasa_addiction_compat）的一键入口 =====

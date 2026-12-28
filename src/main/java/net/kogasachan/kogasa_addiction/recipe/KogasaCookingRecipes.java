@@ -12,6 +12,8 @@ import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -75,10 +77,10 @@ public final class KogasaCookingRecipes {
      * 逆向查找：把所有烹饪配方的成品与输入的熟物比较，找到对应的未烹饪原料。
      * 默认排除 {@code forge:ores} 矿石方块（远古残骸例外），保留粗矿等普通原料。
      */
-    public static Optional<ReverseMatch> findReverse(Level level, ItemStack cooked) {
-        if (cooked.isEmpty()) return Optional.empty();
+    public static List<ReverseMatch> findReverseAll(Level level, ItemStack cooked) {
+        if (cooked.isEmpty()) return List.of();
 
-        ReverseMatch best = null;
+        List<ReverseMatch> matches = new ArrayList<>();
         for (RecipeType<? extends AbstractCookingRecipe> type : COOKING_TYPES) {
             for (AbstractCookingRecipe recipe : allRecipesFor(level, type)) {
                 ItemStack output = recipe.getResultItem(level.registryAccess());
@@ -87,13 +89,16 @@ public final class KogasaCookingRecipes {
                 ItemStack uncooked = pickUncookedInput(recipe);
                 if (uncooked.isEmpty()) continue;
 
-                int time = Math.max(1, recipe.getCookingTime());
-                if (best == null || time < best.cookingTime()) {
-                    best = new ReverseMatch(recipe, uncooked, time);
-                }
+                matches.add(new ReverseMatch(recipe, uncooked, Math.max(1, recipe.getCookingTime())));
             }
         }
-        return Optional.ofNullable(best);
+        return matches;
+    }
+
+    /** 未安装多态合成时的默认选择：耗时最短的逆向配方。 */
+    public static Optional<ReverseMatch> findReverse(Level level, ItemStack cooked) {
+        return findReverseAll(level, cooked).stream()
+                .min(Comparator.comparingInt(ReverseMatch::cookingTime));
     }
 
     private static ItemStack pickUncookedInput(AbstractCookingRecipe recipe) {

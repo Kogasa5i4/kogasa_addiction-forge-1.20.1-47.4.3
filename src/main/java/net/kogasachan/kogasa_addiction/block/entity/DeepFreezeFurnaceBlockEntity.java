@@ -2,6 +2,7 @@ package net.kogasachan.kogasa_addiction.block.entity;
 
 import net.kogasachan.kogasa_addiction.menu.DeepFreezeFurnaceMenu;
 import net.kogasachan.kogasa_addiction.recipe.DeepFreezeFuels;
+import net.kogasachan.kogasa_addiction.recipe.DeepFreezeRecipeSelection;
 import net.kogasachan.kogasa_addiction.recipe.KogasaCookingRecipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -53,7 +54,7 @@ public class DeepFreezeFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     }
 
     private KogasaCookingRecipes.ReverseMatch findMatch(Level level) {
-        return KogasaCookingRecipes.findReverse(level, this.items.get(0)).orElse(null);
+        return DeepFreezeRecipeSelection.select(this, level, this.items.get(0)).orElse(null);
     }
 
     private boolean canBurn(KogasaCookingRecipes.ReverseMatch match) {
@@ -98,7 +99,8 @@ public class DeepFreezeFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
         ItemStack fuel = furnace.items.get(1);
         boolean hasInput = !furnace.items.get(0).isEmpty();
         boolean hasFuel = !fuel.isEmpty();
-        KogasaCookingRecipes.ReverseMatch match = hasInput ? furnace.findMatch(level) : null;
+        // 每次服务端 tick 都经过选择器：输入清空时它也会同步清空多态合成的候选列表。
+        KogasaCookingRecipes.ReverseMatch match = furnace.findMatch(level);
 
         if (furnace.isLitNow() || hasFuel && hasInput) {
             if (!furnace.isLitNow() && furnace.canBurn(match)) {

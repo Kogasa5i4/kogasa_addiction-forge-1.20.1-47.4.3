@@ -32,6 +32,7 @@ public class RapidFurnaceBlock extends FurnaceBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide) return null;
         return createTickerHelper(type, ModBlockEntities.RAPID_FURNACE.get(), RapidFurnaceBlockEntity::serverTick);
     }
 

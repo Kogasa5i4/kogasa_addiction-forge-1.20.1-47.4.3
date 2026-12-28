@@ -31,6 +31,7 @@ public class DeepFreezeFurnaceBlock extends FurnaceBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide) return null;
         return createTickerHelper(type, ModBlockEntities.DEEP_FREEZE_FURNACE.get(), DeepFreezeFurnaceBlockEntity::serverTick);
     }
 

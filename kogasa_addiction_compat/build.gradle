@@ -156,6 +156,9 @@ dependencies {
     compileOnly fg.deobf("curse.maven:timeless-and-classics-zero-${tacz_curse_id}:${tacz_curse_file}")
     runtimeOnly fg.deobf("curse.maven:timeless-and-classics-zero-${tacz_curse_id}:${tacz_curse_file}")
 
+    // Polymorph（多态合成）：仅开发环境，用于观察深寒冻炉的配方选择 UI
+    runtimeOnly fg.deobf("local.kogasa:polymorph-forge:0.49.11")
+
     // FantasyEnding 未公开/不便自动拉取，使用本地 jar；不打包进发布 jar
 
     // ===== 灾变（L_Ender's Cataclysm）本体：构建 + 运行都用这个 jar =====

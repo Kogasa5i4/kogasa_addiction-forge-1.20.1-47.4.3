@@ -204,10 +204,11 @@ public class Config {
                     o -> o instanceof String s && !s.isBlank());
 
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> FORCE_ACTUAL_STAT_ITEMS = BUILDER
-            .comment("Item IDs (modid:item) that always use the item's default ATTACK_DAMAGE, even if also listed as dynamic. Supports * and ? wildcards.\n" +
-                    "始终使用物品实际 ATTACK_DAMAGE 属性的物品 ID，即使同时命中动态列表；支持 * 和 ? 通配符。\n" +
-                    "默认包含幻想乡遗物的冈格尼尔与莱瓦汀：它们重写了 getAttributeModifiers 来给攻击力，"
-                    + "不在物品默认属性表里，这里强制读取实际属性作为吸收基准。")
+            .comment("""
+                    Item IDs (modid:item) that always use the item's default ATTACK_DAMAGE, even if also listed as dynamic. Supports * and ? wildcards.
+                    始终使用物品实际 ATTACK_DAMAGE 属性的物品 ID，即使同时命中动态列表；支持 * 和 ? 通配符。
+                    默认包含幻想乡遗物的冈格尼尔与莱瓦汀：它们重写了 getAttributeModifiers 来给攻击力，\
+                    不在物品默认属性表里，这里强制读取实际属性作为吸收基准。""")
             .defineListAllowEmpty("forceActualStatItems",
                     List.of("gensokyo-relics:gungnir", "gensokyo-relics:laevatain"),
                     o -> o instanceof String s && !s.isBlank());
@@ -1084,19 +1085,37 @@ public class Config {
 
     public static final ForgeConfigSpec.IntValue DEEP_FREEZE_SNOW_BLOCK_BURN_TIME = BUILDER
             .comment("Burn time (ticks) of a snow block in the deep freeze furnace.\n深寒冻炉中雪块的燃烧时间（tick）。")
-            .defineInRange("snowBlockBurnTime", 400, 1, 1000000);
+            .defineInRange("snowBlockBurnTime", 160, 1, 1000000);
 
     public static final ForgeConfigSpec.IntValue DEEP_FREEZE_ICE_BURN_TIME = BUILDER
             .comment("Burn time (ticks) of ice in the deep freeze furnace.\n深寒冻炉中冰的燃烧时间（tick）。")
-            .defineInRange("iceBurnTime", 200, 1, 1000000);
+            .defineInRange("iceBurnTime", 100, 1, 1000000);
 
     public static final ForgeConfigSpec.IntValue DEEP_FREEZE_PACKED_ICE_BURN_TIME = BUILDER
             .comment("Burn time (ticks) of packed ice in the deep freeze furnace.\n深寒冻炉中浮冰的燃烧时间（tick）。")
-            .defineInRange("packedIceBurnTime", 400, 1, 1000000);
+            .defineInRange("packedIceBurnTime", 900, 1, 1000000);
 
     public static final ForgeConfigSpec.IntValue DEEP_FREEZE_BLUE_ICE_BURN_TIME = BUILDER
             .comment("Burn time (ticks) of blue ice in the deep freeze furnace.\n深寒冻炉中蓝冰的燃烧时间（tick）。")
-            .defineInRange("blueIceBurnTime", 800, 1, 1000000);
+            .defineInRange("blueIceBurnTime", 8100, 1, 1000000);
+
+    static {
+        BUILDER.pop();
+    }
+
+    // ==================== 时间胶囊 ====================
+
+    static {
+        BUILDER.push("timeCapsule");
+    }
+
+    public static final ForgeConfigSpec.IntValue TIME_CAPSULE_DURATION_MINUTES = BUILDER
+            .comment("How many minutes a time capsule stays active.\n时间胶囊生效的持续时间（分钟）。")
+            .defineInRange("durationMinutes", 1, 1, 1440);
+
+    public static final ForgeConfigSpec.DoubleValue TIME_CAPSULE_RANDOM_TICK_MULTIPLIER = BUILDER
+            .comment("Random tick rate multiplier applied to a block while a time capsule is active.\n时间胶囊生效期间目标方块的随机刻速率倍率。")
+            .defineInRange("randomTickMultiplier", 5.0D, 1.0D, 256.0D);
 
     static {
         BUILDER.pop();

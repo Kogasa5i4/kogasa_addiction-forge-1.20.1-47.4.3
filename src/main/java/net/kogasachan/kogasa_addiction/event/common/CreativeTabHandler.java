@@ -24,6 +24,9 @@ public class CreativeTabHandler {
             event.accept(ModItems.REIMU_INGOT);
             event.accept(ModItems.MARISA_INGOT);
         }
+        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
+            event.accept(ModItems.PEACH_SODA);
+        }
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(ModItems.KOGASA_SWORD);
             event.accept(ModItems.KOGASA_DAGGER);
@@ -57,6 +60,7 @@ public class CreativeTabHandler {
             event.accept(ModItems.KOGASA_MINING_HAMMER);
             event.accept(ModItems.KOGASA_MINING_SHOVEL);
             event.accept(ModItems.KOGASA_GARDEN_SCYTHE);
+            event.accept(ModItems.TIME_CAPSULE);
             // 手册靠 Patchouli 打开；没装 Patchouli 时不在创造模式物品栏里出现
             if (ModList.get().isLoaded("patchouli")) {
                 event.accept(ModItems.KOGASA_MANUAL);

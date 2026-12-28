@@ -16,4 +16,9 @@ public class ModRecipes {
             AYA_ARROW_TIPPING_SERIALIZER = RECIPE_SERIALIZERS.register(
             "aya_arrow_tipping",
             () -> new SimpleCraftingRecipeSerializer<>(AyaArrowTippingRecipe::new));
+
+    public static final RegistryObject<RecipeSerializer<PeachSodaRecipe>>
+            PEACH_SODA_SERIALIZER = RECIPE_SERIALIZERS.register(
+            "peach_soda",
+            () -> new SimpleCraftingRecipeSerializer<>(PeachSodaRecipe::new));
 }

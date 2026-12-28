@@ -54,6 +54,16 @@ public class ModItems {
             "upgrade_orb",
             () -> new KogasaOrbItem(new Item.Properties().stacksTo(64)));
 
+    // 时间胶囊：对随机刻方块使用，在一段时间内提高其随机刻速率
+    public static final RegistryObject<Item> TIME_CAPSULE = ITEMS.register(
+            "time_capsule",
+            () -> new TimeCapsuleItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
+
+    // 桃子汽水：神龟药水变种，缓慢替换为力量
+    public static final RegistryObject<Item> PEACH_SODA = ITEMS.register(
+            "peach_soda",
+            () -> new PeachSodaItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
+
     // 工具/武器
     public static final RegistryObject<Item> KOGASA_SWORD = ITEMS.register(
             "kogasa_sword",

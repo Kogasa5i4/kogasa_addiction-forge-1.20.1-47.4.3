@@ -224,5 +224,18 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('C', Items.BLUE_ICE)
                 .unlockedBy("has_cirno_ingot", has(ModItems.CIRNO_INGOT.get()))
                 .save(writer);
+
+        // 时间胶囊：8 个骨粉围住 1 个咲夜锭，产出 8 个
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.TIME_CAPSULE.get(), 8)
+                .pattern("BBB")
+                .pattern("BSB")
+                .pattern("BBB")
+                .define('B', Items.BONE_MEAL)
+                .define('S', ModItems.SAKUYA_INGOT.get())
+                .unlockedBy("has_sakuya_ingot", has(ModItems.SAKUYA_INGOT.get()))
+                .save(writer);
+
+        SpecialRecipeBuilder.special(ModRecipes.PEACH_SODA_SERIALIZER.get())
+                .save(writer, KogasaAddiction.MODID + ":peach_soda");
     }
 }

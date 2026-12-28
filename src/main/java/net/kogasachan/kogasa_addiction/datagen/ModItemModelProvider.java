@@ -80,6 +80,10 @@ public class ModItemModelProvider extends ItemModelProvider {
         withExistingParent("artisan_anvil", modLoc("block/artisan_anvil"));
         withExistingParent("rapid_furnace", modLoc("block/rapid_furnace"));
         withExistingParent("deep_freeze_furnace", modLoc("block/deep_freeze_furnace"));
+
+        // 10. 新物品
+        basicItem(ModItems.TIME_CAPSULE.get());
+        basicItem(ModItems.PEACH_SODA.get());
     }
 
     // ==================== 弓 ====================

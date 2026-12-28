@@ -25,6 +25,7 @@ import net.kogasachan.kogasa_addiction.util.KogasaEquipmentData;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentHelper;
 import net.kogasachan.kogasa_addiction.util.KogasaOrbs;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
@@ -35,6 +36,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -491,15 +496,28 @@ public class KogasaJEIPlugin implements IModPlugin {
         return recipes;
     }
 
-    /** 桃子汽水的三种有效变体（普通、延长、强化神龟药水）→ 各自保留药水 NBT 的桃子汽水。 */
-    private static List<PeachSodaJeiRecipe> buildPeachSodaRecipes() {
-        List<PeachSodaJeiRecipe> recipes = new ArrayList<>();
+    /**
+     * 桃子汽水的三种有效变体（普通、延长、强化神龟药水）→ 各自保留药水 NBT 的桃子汽水。
+     * <p>
+     * 真实配方是 CustomRecipe（isSpecial=true），JEI 不会自动把特制配方放进工作台分类；
+     * 这里为每个变体各造一条等价的无序工作台展示配方，与 {@code PeachSodaRecipe#matches}
+     * 支持的三种药水一一对应，避免输入槽和输出槽分别循环而出现错配。
+     */
+    private static List<CraftingRecipe> buildPeachSodaRecipes() {
+        List<CraftingRecipe> recipes = new ArrayList<>();
+        int index = 0;
         for (var potion : List.of(Potions.TURTLE_MASTER, Potions.LONG_TURTLE_MASTER, Potions.STRONG_TURTLE_MASTER)) {
             ItemStack potionStack = new ItemStack(Items.POTION);
             PotionUtils.setPotion(potionStack, potion);
             ItemStack output = new ItemStack(ModItems.PEACH_SODA.get());
             PotionUtils.setPotion(output, potion);
-            recipes.add(new PeachSodaJeiRecipe(potionStack, output));
+
+            NonNullList<Ingredient> ingredients = NonNullList.create();
+            ingredients.add(Ingredient.of(new ItemStack(ModItems.TENSHI_INGOT.get())));
+            ingredients.add(Ingredient.of(potionStack));
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(
+                    KogasaAddiction.MODID, "jei_peach_soda_" + index++);
+            recipes.add(new ShapelessRecipe(id, "", CraftingBookCategory.MISC, output, ingredients));
         }
         return recipes;
     }
@@ -535,13 +553,11 @@ public class KogasaJEIPlugin implements IModPlugin {
         runtime.getRecipeManager().addRecipes(DeepFreezeRecipeCategory.RECIPE_TYPE, deepFreezeRecipes);
         List<DeepFreezeFuelRecipe> deepFreezeFuelRecipes = buildDeepFreezeFuelRecipes();
         runtime.getRecipeManager().addRecipes(DeepFreezeFuelCategory.RECIPE_TYPE, deepFreezeFuelRecipes);
-        List<PeachSodaJeiRecipe> peachSodaRecipes = buildPeachSodaRecipes();
-        runtime.getRecipeManager().addRecipes(PeachSodaRecipeCategory.RECIPE_TYPE, peachSodaRecipes);
 
         runtimeRecipesAdded = true;
         KogasaAddiction.LOGGER.info(
-                "Registered {} JEI anvil recipes, {} deep freeze recipes, {} deep freeze fuels and {} peach soda recipes at runtime",
-                recipes.size(), deepFreezeRecipes.size(), deepFreezeFuelRecipes.size(), peachSodaRecipes.size());
+                "Registered {} JEI anvil recipes, {} deep freeze recipes and {} deep freeze fuels at runtime",
+                recipes.size(), deepFreezeRecipes.size(), deepFreezeFuelRecipes.size());
     }
 
     @Override
@@ -561,8 +577,7 @@ public class KogasaJEIPlugin implements IModPlugin {
                 new AnvilReinforcementCategory(registration.getJeiHelpers().getGuiHelper()),
                 new AbilityIngotCategory(registration.getJeiHelpers().getGuiHelper()),
                 new DeepFreezeRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
-                new DeepFreezeFuelCategory(registration.getJeiHelpers().getGuiHelper()),
-                new PeachSodaRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+                new DeepFreezeFuelCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -610,6 +625,10 @@ public class KogasaJEIPlugin implements IModPlugin {
         });
 
         registration.addRecipes(AbilityIngotCategory.RECIPE_TYPE, abilityRecipes);
+
+        // 桃子汽水在 JEI 中以三条无序工作台展示配方并入原版工作台分类（像原版药箭一样）；
+        // 其真实配方仍是 isSpecial=true 的 CustomRecipe，不参与原版配方书和自动配方解锁。
+        registration.addRecipes(RecipeTypes.CRAFTING, buildPeachSodaRecipes());
     }
 
     @Override
@@ -629,8 +648,7 @@ public class KogasaJEIPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.DEEP_FREEZE_FURNACE_ITEM.get()),
                 DeepFreezeRecipeCategory.RECIPE_TYPE, DeepFreezeFuelCategory.RECIPE_TYPE);
 
-        // 桃子汽水是工作台无序配方：用工作台作为类别催化剂，便于在 JEI 中直接找到
-        registration.addRecipeCatalyst(new ItemStack(Items.CRAFTING_TABLE), PeachSodaRecipeCategory.RECIPE_TYPE);
+        // 桃子汽水已并入原版工作台分类，其催化剂（工作台）由 JEI 原版自带，无需重复登记。
 
         // 六种能力锭作为“能力锭”信息分类的催化剂
         KogasaAbilityRegistry.ingots().values().forEach(ingot ->

@@ -33,6 +33,8 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -463,9 +465,10 @@ public class KogasaJEIPlugin implements IModPlugin {
 
     /**
      * 深寒冻炉的逆向配方：取四类原版烹饪配方中所有可逆向还原的条目。
-     * 机器一次只吃一个熟物、产出一个原料，因此配方页也按一对一展示。
+     * 同一张烹饪配方的原料如果是 Tag，就把 Tag 中所有通过过滤的成员放进右侧同一个输出槽，
+     * 由 JEI 循环展示，而不是只显示运行时默认取用的第一个成员。
      * 不同烹饪类型可能产出同一种熟物（例如生牛肉→熟牛肉），这里按
-     * “熟物 + 原料”的组合去重，避免同一张逆向配方在 JEI 中重复出现。
+     * “熟物 + 原料列表”的组合去重，避免同一张逆向配方在 JEI 中重复出现。
      */
     private static List<DeepFreezeRecipe> buildDeepFreezeRecipes() {
         var level = Minecraft.getInstance().level;
@@ -474,15 +477,30 @@ public class KogasaJEIPlugin implements IModPlugin {
         Map<String, DeepFreezeRecipe> unique = new LinkedHashMap<>();
         for (KogasaCookingRecipes.ReverseMatch match : KogasaCookingRecipes.allReverseMatches(level)) {
             ItemStack cooked = match.recipe().getResultItem(level.registryAccess()).copyWithCount(1);
-            ItemStack uncooked = match.uncooked().copyWithCount(1);
+            List<ItemStack> uncooked = KogasaCookingRecipes.getUncookedInputs(match.recipe());
             if (cooked.isEmpty() || uncooked.isEmpty()) continue;
 
-            String key = stackKey(cooked) + "->" + stackKey(uncooked);
+            String uncookedKey = String.join(",", uncooked.stream()
+                    .map(KogasaJEIPlugin::stackKey).sorted().toList());
+            String key = stackKey(cooked) + "->" + uncookedKey;
             unique.putIfAbsent(key, new DeepFreezeRecipe(cooked, uncooked));
         }
 
         List<DeepFreezeRecipe> recipes = new ArrayList<>(unique.values());
         recipes.sort(Comparator.comparing(recipe -> recipe.cooked().getHoverName().getString()));
+        return recipes;
+    }
+
+    /** 桃子汽水的三种有效变体（普通、延长、强化神龟药水）→ 各自保留药水 NBT 的桃子汽水。 */
+    private static List<PeachSodaJeiRecipe> buildPeachSodaRecipes() {
+        List<PeachSodaJeiRecipe> recipes = new ArrayList<>();
+        for (var potion : List.of(Potions.TURTLE_MASTER, Potions.LONG_TURTLE_MASTER, Potions.STRONG_TURTLE_MASTER)) {
+            ItemStack potionStack = new ItemStack(Items.POTION);
+            PotionUtils.setPotion(potionStack, potion);
+            ItemStack output = new ItemStack(ModItems.PEACH_SODA.get());
+            PotionUtils.setPotion(output, potion);
+            recipes.add(new PeachSodaJeiRecipe(potionStack, output));
+        }
         return recipes;
     }
 
@@ -517,11 +535,13 @@ public class KogasaJEIPlugin implements IModPlugin {
         runtime.getRecipeManager().addRecipes(DeepFreezeRecipeCategory.RECIPE_TYPE, deepFreezeRecipes);
         List<DeepFreezeFuelRecipe> deepFreezeFuelRecipes = buildDeepFreezeFuelRecipes();
         runtime.getRecipeManager().addRecipes(DeepFreezeFuelCategory.RECIPE_TYPE, deepFreezeFuelRecipes);
+        List<PeachSodaJeiRecipe> peachSodaRecipes = buildPeachSodaRecipes();
+        runtime.getRecipeManager().addRecipes(PeachSodaRecipeCategory.RECIPE_TYPE, peachSodaRecipes);
 
         runtimeRecipesAdded = true;
         KogasaAddiction.LOGGER.info(
-                "Registered {} JEI anvil recipes, {} deep freeze recipes and {} deep freeze fuels at runtime",
-                recipes.size(), deepFreezeRecipes.size(), deepFreezeFuelRecipes.size());
+                "Registered {} JEI anvil recipes, {} deep freeze recipes, {} deep freeze fuels and {} peach soda recipes at runtime",
+                recipes.size(), deepFreezeRecipes.size(), deepFreezeFuelRecipes.size(), peachSodaRecipes.size());
     }
 
     @Override
@@ -541,7 +561,8 @@ public class KogasaJEIPlugin implements IModPlugin {
                 new AnvilReinforcementCategory(registration.getJeiHelpers().getGuiHelper()),
                 new AbilityIngotCategory(registration.getJeiHelpers().getGuiHelper()),
                 new DeepFreezeRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
-                new DeepFreezeFuelCategory(registration.getJeiHelpers().getGuiHelper()));
+                new DeepFreezeFuelCategory(registration.getJeiHelpers().getGuiHelper()),
+                new PeachSodaRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -607,6 +628,9 @@ public class KogasaJEIPlugin implements IModPlugin {
         // 深寒冻炉：逆向配方页 + 燃料页
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.DEEP_FREEZE_FURNACE_ITEM.get()),
                 DeepFreezeRecipeCategory.RECIPE_TYPE, DeepFreezeFuelCategory.RECIPE_TYPE);
+
+        // 桃子汽水是工作台无序配方：用工作台作为类别催化剂，便于在 JEI 中直接找到
+        registration.addRecipeCatalyst(new ItemStack(Items.CRAFTING_TABLE), PeachSodaRecipeCategory.RECIPE_TYPE);
 
         // 六种能力锭作为“能力锭”信息分类的催化剂
         KogasaAbilityRegistry.ingots().values().forEach(ingot ->

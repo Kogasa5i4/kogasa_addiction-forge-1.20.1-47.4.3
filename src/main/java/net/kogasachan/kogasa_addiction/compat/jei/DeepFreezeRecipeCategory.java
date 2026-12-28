@@ -18,6 +18,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 深寒冻炉配方页：左侧放熟物，右侧显示可还原出的未烹饪原料。
+ * 同一烹饪配方的原料 Tag 包含多个物品时，右侧槽位会循环显示所有可还原项。
  * 配方来自世界配方管理器中的四类原版烹饪配方，由 {@link KogasaJEIPlugin} 在 JEI 运行时注册。
  */
 public class DeepFreezeRecipeCategory implements IRecipeCategory<DeepFreezeRecipe> {
@@ -46,7 +47,7 @@ public class DeepFreezeRecipeCategory implements IRecipeCategory<DeepFreezeRecip
     public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull DeepFreezeRecipe recipe,
                           @NotNull IFocusGroup focuses) {
         builder.addInputSlot(5, 5).addItemStack(recipe.cooked());
-        builder.addOutputSlot(55, 5).addItemStack(recipe.uncooked());
+        builder.addOutputSlot(55, 5).addItemStacks(recipe.uncooked());
     }
 
     @Override

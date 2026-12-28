@@ -14,8 +14,10 @@ import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * 疾速熔炉与深寒冻炉共用的烹饪配方查找。
@@ -117,8 +119,14 @@ public final class KogasaCookingRecipes {
                 .min(Comparator.comparingInt(ReverseMatch::cookingTime));
     }
 
-    private static ItemStack pickUncookedInput(AbstractCookingRecipe recipe) {
-        if (recipe.getIngredients().isEmpty()) return ItemStack.EMPTY;
+    /**
+     * 展开配方第一格原料的 Tag，返回应用矿石过滤后的全部候选。
+     * 深寒冻炉运行时取首个候选；JEI 则把整个列表放入同一个输出槽循环展示。
+     */
+    public static List<ItemStack> getUncookedInputs(AbstractCookingRecipe recipe) {
+        if (recipe.getIngredients().isEmpty()) return List.of();
+        List<ItemStack> candidates = new ArrayList<>();
+        Set<Item> seen = new HashSet<>();
         for (ItemStack candidate : recipe.getIngredients().get(0).getItems()) {
             if (candidate.isEmpty()) continue;
             if (!Config.DEEP_FREEZE_ALLOW_ORE_BLOCKS.get()
@@ -126,8 +134,15 @@ public final class KogasaCookingRecipes {
                     && !candidate.is(Items.ANCIENT_DEBRIS)) {
                 continue;
             }
-            return candidate.copyWithCount(1);
+            if (seen.add(candidate.getItem())) {
+                candidates.add(candidate.copyWithCount(1));
+            }
         }
-        return ItemStack.EMPTY;
+        return candidates;
+    }
+
+    private static ItemStack pickUncookedInput(AbstractCookingRecipe recipe) {
+        List<ItemStack> candidates = getUncookedInputs(recipe);
+        return candidates.isEmpty() ? ItemStack.EMPTY : candidates.get(0);
     }
 }

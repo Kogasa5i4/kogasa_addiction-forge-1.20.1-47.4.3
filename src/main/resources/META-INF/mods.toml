@@ -73,3 +73,11 @@ mandatory = false
 versionRange = "[5.14.1+1.20.1,)"
 ordering = "AFTER"
 side = "BOTH"
+
+# Optional compatibility: Polymorph. When absent, the Deep Freeze Furnace uses default recipe selection.
+[[dependencies.${ mod_id }]]
+modId = "polymorph"
+mandatory = false
+versionRange = "[0.49.11,)"
+ordering = "AFTER"
+side = "BOTH"

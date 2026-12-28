@@ -134,7 +134,7 @@ dependencies {
     compileOnly fg.deobf("maven.modrinth:goety-revelation:${goety_revelation_version}")
     if (!dataRun) runtimeOnly fg.deobf("maven.modrinth:goety-revelation:${goety_revelation_version}")
 
-    // Polymorph（多态合成）：只用于开发环境的软兼容，不写入 mods.toml
+    // Polymorph（多态合成）：开发环境使用；mods.toml 中登记为可选依赖
     compileOnly fg.deobf("local.kogasa:polymorph-forge:0.49.11")
     if (!dataRun) runtimeOnly fg.deobf("local.kogasa:polymorph-forge:0.49.11")
 

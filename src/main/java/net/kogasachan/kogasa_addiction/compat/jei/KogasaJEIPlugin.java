@@ -2,6 +2,7 @@ package net.kogasachan.kogasa_addiction.compat.jei;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -11,15 +12,19 @@ import net.kogasachan.kogasa_addiction.ability.KogasaAbility;
 import net.kogasachan.kogasa_addiction.ability.KogasaAbilityData;
 import net.kogasachan.kogasa_addiction.ability.KogasaAbilityRegistry;
 import net.kogasachan.kogasa_addiction.ability.effect.KogasaAbilityEffects;
+import net.kogasachan.kogasa_addiction.block.ModBlocks;
 import net.kogasachan.kogasa_addiction.datagen.ModItemTagsProvider;
 import net.kogasachan.kogasa_addiction.item.IKogasaEquipment;
 import net.kogasachan.kogasa_addiction.item.KogasaAbilityIngotItem;
 import net.kogasachan.kogasa_addiction.item.ModItems;
 import net.kogasachan.kogasa_addiction.item.kind.KogasaEquipmentKind;
 import net.kogasachan.kogasa_addiction.item.kind.KogasaEquipmentKinds;
+import net.kogasachan.kogasa_addiction.recipe.DeepFreezeFuels;
+import net.kogasachan.kogasa_addiction.recipe.KogasaCookingRecipes;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentData;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentHelper;
 import net.kogasachan.kogasa_addiction.util.KogasaOrbs;
+import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
@@ -39,7 +44,7 @@ import java.util.stream.Stream;
 @JeiPlugin
 public class KogasaJEIPlugin implements IModPlugin {
     private static final ResourceLocation PLUGIN_UID = ResourceLocation.fromNamespaceAndPath(KogasaAddiction.MODID, "jei_plugin");
-    private boolean anvilRecipesAdded;
+    private boolean runtimeRecipesAdded;
 
     /**
      * ForgeRegistries 版"按标签取物品"：标签缺失时返回空流。
@@ -456,18 +461,72 @@ public class KogasaJEIPlugin implements IModPlugin {
         return recipes;
     }
 
+    /**
+     * 深寒冻炉的逆向配方：取四类原版烹饪配方中所有可逆向还原的条目。
+     * 机器一次只吃一个熟物、产出一个原料，因此配方页也按一对一展示。
+     * 不同烹饪类型可能产出同一种熟物（例如生牛肉→熟牛肉），这里按
+     * “熟物 + 原料”的组合去重，避免同一张逆向配方在 JEI 中重复出现。
+     */
+    private static List<DeepFreezeRecipe> buildDeepFreezeRecipes() {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return List.of();
+
+        Map<String, DeepFreezeRecipe> unique = new LinkedHashMap<>();
+        for (KogasaCookingRecipes.ReverseMatch match : KogasaCookingRecipes.allReverseMatches(level)) {
+            ItemStack cooked = match.recipe().getResultItem(level.registryAccess()).copyWithCount(1);
+            ItemStack uncooked = match.uncooked().copyWithCount(1);
+            if (cooked.isEmpty() || uncooked.isEmpty()) continue;
+
+            String key = stackKey(cooked) + "->" + stackKey(uncooked);
+            unique.putIfAbsent(key, new DeepFreezeRecipe(cooked, uncooked));
+        }
+
+        List<DeepFreezeRecipe> recipes = new ArrayList<>(unique.values());
+        recipes.sort(Comparator.comparing(recipe -> recipe.cooked().getHoverName().getString()));
+        return recipes;
+    }
+
+    private static String stackKey(ItemStack stack) {
+        return ForgeRegistries.ITEMS.getKey(stack.getItem()) + "|" + stack.getTag();
+    }
+
+    /** 深寒冻炉只接受五种燃料，燃烧时间直接取当前配置。 */
+    private static List<DeepFreezeFuelRecipe> buildDeepFreezeFuelRecipes() {
+        List<DeepFreezeFuelRecipe> recipes = new ArrayList<>();
+        for (ItemStack fuel : List.of(
+                new ItemStack(Items.SNOWBALL),
+                new ItemStack(Items.SNOW_BLOCK),
+                new ItemStack(Items.ICE),
+                new ItemStack(Items.PACKED_ICE),
+                new ItemStack(Items.BLUE_ICE))) {
+            int burnTime = DeepFreezeFuels.getBurnTime(fuel);
+            if (burnTime > 0) {
+                recipes.add(new DeepFreezeFuelRecipe(fuel, burnTime));
+            }
+        }
+        return recipes;
+    }
+
     @Override
     public void onRuntimeAvailable(@NotNull IJeiRuntime runtime) {
-        if (anvilRecipesAdded) return;
+        if (runtimeRecipesAdded) return;
         List<AnvilReinforcementRecipe> recipes = buildAnvilRecipes();
         runtime.getRecipeManager().addRecipes(AnvilReinforcementCategory.RECIPE_TYPE, recipes);
-        anvilRecipesAdded = true;
-        KogasaAddiction.LOGGER.info("Registered {} JEI anvil recipes at runtime", recipes.size());
+
+        List<DeepFreezeRecipe> deepFreezeRecipes = buildDeepFreezeRecipes();
+        runtime.getRecipeManager().addRecipes(DeepFreezeRecipeCategory.RECIPE_TYPE, deepFreezeRecipes);
+        List<DeepFreezeFuelRecipe> deepFreezeFuelRecipes = buildDeepFreezeFuelRecipes();
+        runtime.getRecipeManager().addRecipes(DeepFreezeFuelCategory.RECIPE_TYPE, deepFreezeFuelRecipes);
+
+        runtimeRecipesAdded = true;
+        KogasaAddiction.LOGGER.info(
+                "Registered {} JEI anvil recipes, {} deep freeze recipes and {} deep freeze fuels at runtime",
+                recipes.size(), deepFreezeRecipes.size(), deepFreezeFuelRecipes.size());
     }
 
     @Override
     public void onRuntimeUnavailable() {
-        anvilRecipesAdded = false;
+        runtimeRecipesAdded = false;
     }
 
     @Override
@@ -480,7 +539,9 @@ public class KogasaJEIPlugin implements IModPlugin {
         if (!ModList.get().isLoaded("jei")) return;
         registration.addRecipeCategories(
                 new AnvilReinforcementCategory(registration.getJeiHelpers().getGuiHelper()),
-                new AbilityIngotCategory(registration.getJeiHelpers().getGuiHelper()));
+                new AbilityIngotCategory(registration.getJeiHelpers().getGuiHelper()),
+                new DeepFreezeRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
+                new DeepFreezeFuelCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -535,6 +596,17 @@ public class KogasaJEIPlugin implements IModPlugin {
         if (!ModList.get().isLoaded("jei")) return;
         // 将铁砧注册为“铁砧强化”类别的催化剂
         registration.addRecipeCatalyst(new ItemStack(Items.ANVIL), AnvilReinforcementCategory.RECIPE_TYPE);
+        // 工匠铁砧同样支持原版铁砧配方与 Kogasa 的强化/注能/宝珠等铁砧配方
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ARTISAN_ANVIL_ITEM.get()),
+                RecipeTypes.ANVIL, AnvilReinforcementCategory.RECIPE_TYPE);
+
+        // 疾速熔炉支持熔炉、高炉、烟熏炉与营火的全部烹饪配方
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.RAPID_FURNACE_ITEM.get()),
+                RecipeTypes.SMELTING, RecipeTypes.BLASTING, RecipeTypes.SMOKING, RecipeTypes.CAMPFIRE_COOKING);
+
+        // 深寒冻炉：逆向配方页 + 燃料页
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.DEEP_FREEZE_FURNACE_ITEM.get()),
+                DeepFreezeRecipeCategory.RECIPE_TYPE, DeepFreezeFuelCategory.RECIPE_TYPE);
 
         // 六种能力锭作为“能力锭”信息分类的催化剂
         KogasaAbilityRegistry.ingots().values().forEach(ingot ->

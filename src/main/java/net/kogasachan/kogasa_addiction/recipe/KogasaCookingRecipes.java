@@ -74,6 +74,27 @@ public final class KogasaCookingRecipes {
     }
 
     /**
+     * 枚举四类烹饪配方中所有可以逆向还原的配方。
+     * 每个匹配包含熟物（配方产物）对应的未烹饪原料；矿石过滤规则与机器一致。
+     * 供 JEI 配方页等需要一次列出全部逆向配方的调用方使用。
+     */
+    public static List<ReverseMatch> allReverseMatches(Level level) {
+        List<ReverseMatch> matches = new ArrayList<>();
+        for (RecipeType<? extends AbstractCookingRecipe> type : COOKING_TYPES) {
+            for (AbstractCookingRecipe recipe : allRecipesFor(level, type)) {
+                ItemStack output = recipe.getResultItem(level.registryAccess());
+                if (output.isEmpty()) continue;
+
+                ItemStack uncooked = pickUncookedInput(recipe);
+                if (uncooked.isEmpty()) continue;
+
+                matches.add(new ReverseMatch(recipe, uncooked, Math.max(1, recipe.getCookingTime())));
+            }
+        }
+        return matches;
+    }
+
+    /**
      * 逆向查找：把所有烹饪配方的成品与输入的熟物比较，找到对应的未烹饪原料。
      * 默认排除 {@code forge:ores} 矿石方块（远古残骸例外），保留粗矿等普通原料。
      */
@@ -81,15 +102,10 @@ public final class KogasaCookingRecipes {
         if (cooked.isEmpty()) return List.of();
 
         List<ReverseMatch> matches = new ArrayList<>();
-        for (RecipeType<? extends AbstractCookingRecipe> type : COOKING_TYPES) {
-            for (AbstractCookingRecipe recipe : allRecipesFor(level, type)) {
-                ItemStack output = recipe.getResultItem(level.registryAccess());
-                if (output.isEmpty() || !ItemStack.isSameItemSameTags(output, cooked)) continue;
-
-                ItemStack uncooked = pickUncookedInput(recipe);
-                if (uncooked.isEmpty()) continue;
-
-                matches.add(new ReverseMatch(recipe, uncooked, Math.max(1, recipe.getCookingTime())));
+        for (ReverseMatch match : allReverseMatches(level)) {
+            ItemStack output = match.recipe().getResultItem(level.registryAccess());
+            if (ItemStack.isSameItemSameTags(output, cooked)) {
+                matches.add(match);
             }
         }
         return matches;

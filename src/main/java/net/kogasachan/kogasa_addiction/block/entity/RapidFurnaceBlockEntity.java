@@ -2,6 +2,8 @@ package net.kogasachan.kogasa_addiction.block.entity;
 
 import net.kogasachan.kogasa_addiction.menu.RapidFurnaceMenu;
 import net.kogasachan.kogasa_addiction.recipe.KogasaCookingRecipes;
+import net.kogasachan.kogasa_addiction.util.KogasaIngotProduction;
+import net.kogasachan.kogasa_addiction.util.ModConfigCache;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
@@ -92,6 +94,12 @@ public class RapidFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RapidFurnaceBlockEntity furnace) {
+        // 与高炉共用的概率产出规则，本炉的触发概率为高炉的两倍。
+        if (!level.isClientSide && furnace.isLitNow()) {
+            KogasaIngotProduction.tryProduce(level, pos, state,
+                    Math.min(1.0F, ModConfigCache.kogasaIngotChance * 2.0F));
+        }
+
         boolean wasLit = furnace.isLitNow();
         boolean changed = false;
 

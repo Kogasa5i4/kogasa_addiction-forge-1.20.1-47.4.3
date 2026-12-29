@@ -563,7 +563,7 @@
   "tooltip.kogasa_addiction.ability_ingot.obtain.cirno.2": "  · %s drop chance when Frosted Ice melts naturally or explosions destroy ice",
   "tooltip.kogasa_addiction.ability_ingot.obtain.cirno.3": "  · Can be found in loot chests of the structures added by this mod",
   "tooltip.kogasa_addiction.ability_ingot.obtain.header": "Obtained by (Spoilers):",
-  "tooltip.kogasa_addiction.ability_ingot.obtain.kogasa.1": "  · A lit blast furnace has a %s chance per game tick to produce an ingot",
+  "tooltip.kogasa_addiction.ability_ingot.obtain.kogasa.1": "  · A lit blast furnace has a %s chance per game tick to produce an ingot (the Rapid Furnace has twice this chance)",
   "tooltip.kogasa_addiction.ability_ingot.obtain.kogasa.2": "  · Can be found in loot chests of the structures added by this mod",
   "tooltip.kogasa_addiction.ability_ingot.obtain.koishi.1": "  · Kill a Ghast with a reflected fireball while invisible",
   "tooltip.kogasa_addiction.ability_ingot.obtain.koishi.2": "  · Earn 1 Koishi Ingot per %s Ghast kills",

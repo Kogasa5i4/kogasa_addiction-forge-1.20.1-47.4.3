@@ -234,8 +234,5 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('S', ModItems.SAKUYA_INGOT.get())
                 .unlockedBy("has_sakuya_ingot", has(ModItems.SAKUYA_INGOT.get()))
                 .save(writer);
-
-        SpecialRecipeBuilder.special(ModRecipes.PEACH_SODA_SERIALIZER.get())
-                .save(writer, KogasaAddiction.MODID + ":peach_soda");
     }
 }

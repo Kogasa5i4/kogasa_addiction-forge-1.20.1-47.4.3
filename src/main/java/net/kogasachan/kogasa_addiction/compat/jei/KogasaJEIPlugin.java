@@ -6,6 +6,9 @@ import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
+import mezz.jei.api.recipe.vanilla.IJeiBrewingRecipe;
+import mezz.jei.api.recipe.vanilla.IVanillaRecipeFactory;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.kogasachan.kogasa_addiction.KogasaAddiction;
 import net.kogasachan.kogasa_addiction.ability.KogasaAbility;
@@ -19,13 +22,14 @@ import net.kogasachan.kogasa_addiction.item.KogasaAbilityIngotItem;
 import net.kogasachan.kogasa_addiction.item.ModItems;
 import net.kogasachan.kogasa_addiction.item.kind.KogasaEquipmentKind;
 import net.kogasachan.kogasa_addiction.item.kind.KogasaEquipmentKinds;
+import net.kogasachan.kogasa_addiction.potion.ModPotions;
 import net.kogasachan.kogasa_addiction.recipe.DeepFreezeFuels;
 import net.kogasachan.kogasa_addiction.recipe.KogasaCookingRecipes;
+import net.kogasachan.kogasa_addiction.recipe.PeachSodaBrewingRecipe;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentData;
 import net.kogasachan.kogasa_addiction.util.KogasaEquipmentHelper;
 import net.kogasachan.kogasa_addiction.util.KogasaOrbs;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
@@ -36,10 +40,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -496,32 +497,6 @@ public class KogasaJEIPlugin implements IModPlugin {
         return recipes;
     }
 
-    /**
-     * 桃子汽水的三种有效变体（普通、延长、强化神龟药水）→ 各自保留药水 NBT 的桃子汽水。
-     * <p>
-     * 真实配方是 CustomRecipe（isSpecial=true），JEI 不会自动把特制配方放进工作台分类；
-     * 这里为每个变体各造一条等价的无序工作台展示配方，与 {@code PeachSodaRecipe#matches}
-     * 支持的三种药水一一对应，避免输入槽和输出槽分别循环而出现错配。
-     */
-    private static List<CraftingRecipe> buildPeachSodaRecipes() {
-        List<CraftingRecipe> recipes = new ArrayList<>();
-        int index = 0;
-        for (var potion : List.of(Potions.TURTLE_MASTER, Potions.LONG_TURTLE_MASTER, Potions.STRONG_TURTLE_MASTER)) {
-            ItemStack potionStack = new ItemStack(Items.POTION);
-            PotionUtils.setPotion(potionStack, potion);
-            ItemStack output = new ItemStack(ModItems.PEACH_SODA.get());
-            PotionUtils.setPotion(output, potion);
-
-            NonNullList<Ingredient> ingredients = NonNullList.create();
-            ingredients.add(Ingredient.of(new ItemStack(ModItems.TENSHI_INGOT.get())));
-            ingredients.add(Ingredient.of(potionStack));
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(
-                    KogasaAddiction.MODID, "jei_peach_soda_" + index++);
-            recipes.add(new ShapelessRecipe(id, "", CraftingBookCategory.MISC, output, ingredients));
-        }
-        return recipes;
-    }
-
     private static String stackKey(ItemStack stack) {
         return ForgeRegistries.ITEMS.getKey(stack.getItem()) + "|" + stack.getTag();
     }
@@ -541,6 +516,50 @@ public class KogasaJEIPlugin implements IModPlugin {
             }
         }
         return recipes;
+    }
+
+    /**
+     * 把自定义酿造配方接进 JEI 的原版酿造分类。
+     *
+     * <p>Forge 的 BrewingRecipeRegistry 会接收任意 IBrewingRecipe，但 JEI 默认只认识
+     * VanillaBrewingRecipe 和 Forge 的 BrewingRecipe 两个具体类。自定义实现需要在这里
+     * 登记一个酿造分类扩展，否则配方在 JEI 里会静默缺席。
+     */
+    @Override
+    public void registerVanillaCategoryExtensions(@NotNull IVanillaCategoryExtensionRegistration registration) {
+        registration.getBrewingCategory().addExtension(PeachSodaBrewingRecipe.class,
+                (recipe, recipeFactory) -> buildPeachSodaBrewingJeiRecipes(recipeFactory));
+    }
+
+    private static List<IJeiBrewingRecipe> buildPeachSodaBrewingJeiRecipes(IVanillaRecipeFactory recipeFactory) {
+        List<IJeiBrewingRecipe> recipes = new ArrayList<>();
+        addPeachSodaBrewingRecipes(recipes, recipeFactory,
+                Potions.TURTLE_MASTER, ModPotions.PEACH_SODA.get(), ModItems.TENSHI_INGOT.get(), "turtle_to_peach");
+        addPeachSodaBrewingRecipes(recipes, recipeFactory,
+                Potions.LONG_TURTLE_MASTER, ModPotions.LONG_PEACH_SODA.get(), ModItems.TENSHI_INGOT.get(), "long_turtle_to_peach");
+        addPeachSodaBrewingRecipes(recipes, recipeFactory,
+                Potions.STRONG_TURTLE_MASTER, ModPotions.STRONG_PEACH_SODA.get(), ModItems.TENSHI_INGOT.get(), "strong_turtle_to_peach");
+        addPeachSodaBrewingRecipes(recipes, recipeFactory,
+                ModPotions.PEACH_SODA.get(), ModPotions.LONG_PEACH_SODA.get(), Items.REDSTONE, "extend");
+        addPeachSodaBrewingRecipes(recipes, recipeFactory,
+                ModPotions.PEACH_SODA.get(), ModPotions.STRONG_PEACH_SODA.get(), Items.GLOWSTONE_DUST, "strengthen");
+        return recipes;
+    }
+
+    private static void addPeachSodaBrewingRecipes(List<IJeiBrewingRecipe> recipes,
+                                                    IVanillaRecipeFactory recipeFactory,
+                                                    net.minecraft.world.item.alchemy.Potion inputPotion,
+                                                    net.minecraft.world.item.alchemy.Potion outputPotion,
+                                                    Item ingredient,
+                                                    String path) {
+        for (Item container : List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION)) {
+            String containerName = ForgeRegistries.ITEMS.getKey(container).getPath();
+            ItemStack input = PotionUtils.setPotion(new ItemStack(container), inputPotion);
+            ItemStack output = PotionUtils.setPotion(new ItemStack(container), outputPotion);
+            ResourceLocation uid = ResourceLocation.fromNamespaceAndPath(
+                    KogasaAddiction.MODID, "brewing/peach_soda/" + path + "/" + containerName);
+            recipes.add(recipeFactory.createBrewingRecipe(List.of(input), new ItemStack(ingredient), output, uid));
+        }
     }
 
     @Override
@@ -625,10 +644,6 @@ public class KogasaJEIPlugin implements IModPlugin {
         });
 
         registration.addRecipes(AbilityIngotCategory.RECIPE_TYPE, abilityRecipes);
-
-        // 桃子汽水在 JEI 中以三条无序工作台展示配方并入原版工作台分类（像原版药箭一样）；
-        // 其真实配方仍是 isSpecial=true 的 CustomRecipe，不参与原版配方书和自动配方解锁。
-        registration.addRecipes(RecipeTypes.CRAFTING, buildPeachSodaRecipes());
     }
 
     @Override
@@ -648,7 +663,8 @@ public class KogasaJEIPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.DEEP_FREEZE_FURNACE_ITEM.get()),
                 DeepFreezeRecipeCategory.RECIPE_TYPE, DeepFreezeFuelCategory.RECIPE_TYPE);
 
-        // 桃子汽水已并入原版工作台分类，其催化剂（工作台）由 JEI 原版自带，无需重复登记。
+        // 桃子汽水现在是真正的药水物品；酿造配方由 BrewingRecipeRegistry 注册，
+        // 并已在 registerVanillaCategoryExtensions 中接入 JEI 的原版酿造分类。
 
         // 六种能力锭作为“能力锭”信息分类的催化剂
         KogasaAbilityRegistry.ingots().values().forEach(ingot ->

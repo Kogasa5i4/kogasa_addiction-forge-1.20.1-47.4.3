@@ -59,11 +59,6 @@ public class ModItems {
             "time_capsule",
             () -> new TimeCapsuleItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
 
-    // 桃子汽水：神龟药水变种，缓慢替换为力量
-    public static final RegistryObject<Item> PEACH_SODA = ITEMS.register(
-            "peach_soda",
-            () -> new PeachSodaItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
-
     // 工具/武器
     public static final RegistryObject<Item> KOGASA_SWORD = ITEMS.register(
             "kogasa_sword",

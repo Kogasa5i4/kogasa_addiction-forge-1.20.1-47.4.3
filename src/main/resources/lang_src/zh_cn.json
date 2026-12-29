@@ -653,10 +653,12 @@
   "block.kogasa_addiction.rapid_furnace": "疾速熔炉",
   "block.kogasa_addiction.deep_freeze_furnace": "深寒冻炉",
   "item.kogasa_addiction.time_capsule": "时间胶囊",
-  "item.kogasa_addiction.peach_soda": "“桃子汽水”",
+  "item.minecraft.potion.effect.peach_soda": "桃子汽水",
+  "item.minecraft.splash_potion.effect.peach_soda": "喷溅型桃子汽水",
+  "item.minecraft.lingering_potion.effect.peach_soda": "滞留型桃子汽水",
+  "item.minecraft.tipped_arrow.effect.peach_soda": "桃子汽水之箭",
   "tooltip.kogasa_addiction.time_capsule.effect": "在 %1$s 分钟内将随机刻速率提升至 %2$s 倍",
   "tooltip.kogasa_addiction.time_capsule.usage": "对作物、树苗等会进行随机刻的方块使用",
   "message.kogasa_addiction.time_capsule.activated": "时间胶囊生效：%1$s 分钟内，随机刻速率提升至 %2$s 倍",
-  "message.kogasa_addiction.time_capsule.no_random_tick": "这个方块不会进行随机刻",
-  "tooltip.kogasa_addiction.peach_soda.effect": "以力量替代缓慢，并保留抗性提升"
+  "message.kogasa_addiction.time_capsule.no_random_tick": "这个方块不会进行随机刻"
 }

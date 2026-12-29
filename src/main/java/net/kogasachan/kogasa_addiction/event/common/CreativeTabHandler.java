@@ -24,9 +24,6 @@ public class CreativeTabHandler {
             event.accept(ModItems.REIMU_INGOT);
             event.accept(ModItems.MARISA_INGOT);
         }
-        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
-            event.accept(ModItems.PEACH_SODA);
-        }
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(ModItems.KOGASA_SWORD);
             event.accept(ModItems.KOGASA_DAGGER);

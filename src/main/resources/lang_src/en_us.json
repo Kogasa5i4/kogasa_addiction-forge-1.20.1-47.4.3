@@ -653,10 +653,12 @@
   "block.kogasa_addiction.rapid_furnace": "Rapid Furnace",
   "block.kogasa_addiction.deep_freeze_furnace": "Deep Freeze Furnace",
   "item.kogasa_addiction.time_capsule": "Time Capsule",
-  "item.kogasa_addiction.peach_soda": "“Peach Soda”",
+  "item.minecraft.potion.effect.peach_soda": "Potion of Peach Soda",
+  "item.minecraft.splash_potion.effect.peach_soda": "Splash Potion of Peach Soda",
+  "item.minecraft.lingering_potion.effect.peach_soda": "Lingering Potion of Peach Soda",
+  "item.minecraft.tipped_arrow.effect.peach_soda": "Arrow of Peach Soda",
   "tooltip.kogasa_addiction.time_capsule.effect": "Increases random tick speed to %2$s× for %1$s minutes",
   "tooltip.kogasa_addiction.time_capsule.usage": "Use on a randomly ticking block, such as crops or saplings",
   "message.kogasa_addiction.time_capsule.activated": "Time Capsule activated: random tick speed is %2$s× for %1$s minutes",
-  "message.kogasa_addiction.time_capsule.no_random_tick": "This block does not randomly tick",
-  "tooltip.kogasa_addiction.peach_soda.effect": "Replaces Slowness with Strength while keeping Resistance"
+  "message.kogasa_addiction.time_capsule.no_random_tick": "This block does not randomly tick"
 }

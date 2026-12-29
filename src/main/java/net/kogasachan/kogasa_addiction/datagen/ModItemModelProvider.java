@@ -83,7 +83,6 @@ public class ModItemModelProvider extends ItemModelProvider {
 
         // 10. 新物品
         basicItem(ModItems.TIME_CAPSULE.get());
-        basicItem(ModItems.PEACH_SODA.get());
     }
 
     // ==================== 弓 ====================

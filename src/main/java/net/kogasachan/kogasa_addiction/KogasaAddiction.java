@@ -8,6 +8,7 @@ import net.kogasachan.kogasa_addiction.item.ModCreativeTabs;
 import net.kogasachan.kogasa_addiction.item.ModItems;
 import net.kogasachan.kogasa_addiction.loot.ModLootFunctions;
 import net.kogasachan.kogasa_addiction.menu.ModMenus;
+import net.kogasachan.kogasa_addiction.potion.ModPotions;
 import net.kogasachan.kogasa_addiction.recipe.ModRecipes;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -35,6 +36,7 @@ public class KogasaAddiction {
         MinecraftForge.EVENT_BUS.register(this);
 
         ModItems.ITEMS.register(modEventBus);
+        ModPotions.POTIONS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModBlocks.ITEMS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modEventBus);
